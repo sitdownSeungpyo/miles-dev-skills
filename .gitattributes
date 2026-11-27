@@ -1,0 +1,2 @@
+# Installed verbatim into ~/.claude/CLAUDE.md and compared byte-for-byte; keep LF on every OS.
+skills/orchestration-setup/templates/*.md text eol=lf

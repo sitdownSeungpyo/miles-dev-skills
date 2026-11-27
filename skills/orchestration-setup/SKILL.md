@@ -82,7 +82,8 @@ Let `$OMC` = the newest version dir under `~/.claude/plugins/cache/omc/oh-my-cla
 Source: `$REPO/skills/orchestration-setup/templates/global-CLAUDE.md`. Its start marker carries the plugin version (`<!-- miles-orchestration:start vX.Y.Z -->`). Plugin updates never touch the installed block, so re-run this step after every plugin update.
 
 Find the installed block: from the line starting with `<!-- miles-orchestration:start` (match the prefix, so old unversioned `<!-- miles-orchestration:start -->` markers count) through `<!-- miles-orchestration:end -->`.
-- Block is byte-identical to the template → skip, report "up to date (vX.Y.Z)".
+- Compare with line endings normalized (CRLF→LF on both sides; the template is LF via `.gitattributes`, but older Windows checkouts may still be CRLF). When writing the block, use the target file's line endings so it never ends up mixed.
+- Block matches the template → skip, report "up to date (vX.Y.Z)".
 - Block exists but differs (old or missing version stamp, or changed text) → replace the whole block, markers included, with the template. Keep everything outside the markers byte-for-byte. Report old→new version (`unversioned` if the old marker had none).
 - No block → append the template after the `<!-- OMC:END -->` block. Never touch content inside OMC markers.
 
