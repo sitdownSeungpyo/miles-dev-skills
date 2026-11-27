@@ -104,6 +104,225 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 
 → 읽기 전용 Opus 에이전트가 `SAFE TO PROCEED / FIX BEFORE ON-TARGET TEST / BLOCK` 중 하나의 판정과 `path:line` 근거(CONFIRMED/PLAUSIBLE)를 냅니다. 보드에서만 확인할 수 있는 항목 목록도 함께 나오며, 수정하거나 장치에 명령을 보내지는 않습니다.
 
+## 스킬 명령어 모음
+
+이 셋업에서 쓸 수 있는 스킬을 호출하는 방법을 한곳에 모았습니다. 아래 표의 설명은 각 `SKILL.md` frontmatter의 `description`을 요약한 것이며, 설치 방법·주의점은 [연동 외부 플러그인](#연동-외부-플러그인-companion)을 참고하세요.
+
+### 호출 규칙
+
+- **플러그인 스킬:** `/<플러그인>:<스킬>` — 예: `/miles-dev-skills:hw-debug`
+- **개인 스킬**(`~/.claude/skills`에 복사한 것): 접두사 없이 `/<스킬>` — 예: `/anatomy`, `/remotion-create`
+- **자연어 호출:** 요청이 스킬 `description`과 맞으면 Claude가 스킬을 자동으로 불러오므로 슬래시 없이 말해도 됩니다.
+- **에이전트**(`hw-safety-reviewer`)는 슬래시 명령이 아니라 서브에이전트입니다. "hw-safety-reviewer로 검토해줘"처럼 요청합니다.
+
+### OMC 키워드 트리거
+
+| 입력 | 실행되는 것 |
+|---|---|
+| "autopilot" | `autopilot` |
+| "ralplan" | `ralplan` |
+| "deep interview" | `deep-interview` |
+| "deslop" / "anti-slop" | `ai-slop-cleaner` |
+| "tdd" | TDD 모드 |
+| "deepsearch" | 코드베이스 검색 |
+| "ultrathink" | 깊은 추론 |
+| "cancelomc" | 실행 중인 OMC 모드 취소 |
+| `/team` | 팀 오케스트레이션 (명시 호출) |
+| "모니터 띄워줘" | `orchestration-monitor` |
+| "SETUP.md 읽고 셋업해줘" | `orchestration-setup` |
+
+### 상황별 추천 명령
+
+| 상황 | 명령 |
+|---|---|
+| 요구사항이 모호하다 | `/oh-my-claudecode:deep-interview` |
+| 계획을 세우고 싶다 | `/oh-my-claudecode:ralplan` |
+| 승인된 계획을 구현한다 | `/oh-my-claudecode:execute` |
+| 펌웨어·드라이버 변경을 리뷰한다 | "hw-safety-reviewer로 검토해줘" |
+| 보드 통신이 안 된다 | `/miles-dev-skills:hw-debug` |
+| 지난 작업을 기억에서 찾는다 | `/claude-mem:mem-search` |
+| UI 팔레트·폰트를 고른다 | `/ui-ux-pro-max:ui-ux-pro-max` |
+| 설명용 그림이 필요하다 | `/anatomy` |
+| 영상을 만든다 | `/remotion-create` |
+| 랜딩페이지 카피를 쓴다 | `/marketing-skills:copywriting` |
+| 실행 중인 모드를 멈춘다 | `/oh-my-claudecode:cancel` |
+
+### miles-dev-skills (`/miles-dev-skills:<스킬>`)
+
+| 명령 | 설명 |
+|---|---|
+| `/miles-dev-skills:honest-reporting` | 확인/추정/모름 구분, 근거 없는 단정·무조건 동의 금지 |
+| `/miles-dev-skills:ros2-dev` | ROS 2 패키지·노드·launch·QoS·TF2·Nav2·micro-ROS |
+| `/miles-dev-skills:embedded-firmware` | STM32/ESP32/nRF/Cortex-M 펌웨어, ISR, DMA, RTOS |
+| `/miles-dev-skills:platformio-arduino` | PlatformIO/Arduino 빠른 프로토타이핑 |
+| `/miles-dev-skills:hw-debug` | UART/I2C/SPI/CAN/BLE/SWD 통신·하드웨어 디버깅 |
+| `/miles-dev-skills:web-frontend` | React/Next.js/TypeScript, 로봇 대시보드 |
+| `/miles-dev-skills:api-backend` | FastAPI/Node API, REST·WebSocket, 텔레메트리 |
+| `/miles-dev-skills:flutter-app` | Flutter/Dart 앱, BLE 로봇 컨트롤러 |
+| `/miles-dev-skills:robot-hmi-design` | 로봇·기계 운영자 UI(HMI), E-stop·알람 표시 규칙 |
+| `/miles-dev-skills:kicad-pcb` | KiCad 회로도/PCB 설계·리뷰, ERC/DRC |
+| `/miles-dev-skills:robot-deploy` | Docker/ROS 배포, OTA, 펌웨어 CI/CD |
+| `/miles-dev-skills:agent-orchestration` | 여러 단계 작업의 모델·에이전트 위임 규칙 (멀티 스텝 세션 시작 시 로드) |
+| `/miles-dev-skills:orchestration-monitor` | 모델·서브에이전트 현황과 토큰 사용량 GUI ("모니터 띄워줘") |
+| `/miles-dev-skills:orchestration-setup` | 새 PC에서 miles + OMC 셋업 ("SETUP.md 읽고 셋업해줘") |
+| `miles-dev-skills:hw-safety-reviewer` (에이전트) | 하드웨어 안전 리뷰(읽기 전용, Opus) — "hw-safety-reviewer로 검토해줘" |
+
+### oh-my-claudecode (`/oh-my-claudecode:<스킬>`)
+
+| 명령 | 설명 |
+|---|---|
+| `/oh-my-claudecode:plan` | 선택적 인터뷰가 있는 전략 계획 |
+| `/oh-my-claudecode:ralplan` | 합의 기반 계획 진입점, 모호한 ralph/autopilot/team 요청을 실행 전에 걸러냄 |
+| `/oh-my-claudecode:deep-interview` | 소크라테스식 심층 인터뷰, 모호성 수치가 낮아져야 실행 승인 |
+| `/oh-my-claudecode:execute` | 승인된 작업을 검증된 코드까지 진행 |
+| `/oh-my-claudecode:team` | 공유 작업 목록으로 에이전트 N개가 협업 |
+| `/oh-my-claudecode:autopilot` | 아이디어에서 동작하는 코드까지 완전 자율 실행 |
+| `/oh-my-claudecode:ralph` | 작업이 끝날 때까지 도는 루프 + 검증 리뷰어 |
+| `/oh-my-claudecode:ultragoal` | `.omc/ultragoal`에 계획·원장을 남기는 지속형 다중 목표 워크플로 |
+| `/oh-my-claudecode:review` | 끝난 작업의 결함·위험·단순화 여지 평가 |
+| `/oh-my-claudecode:verify` | 완료를 주장하기 전에 변경이 실제로 동작하는지 검증 |
+| `/oh-my-claudecode:trace` | 경쟁 가설로 원인을 추적하는 증거 기반 트레이싱 |
+| `/oh-my-claudecode:debug` | 로그·트레이스·상태로 현재 OMC 세션/저장소 상태 진단 |
+| `/oh-my-claudecode:research` | 열린 질문을 조사해 출처가 있는 결과 반환 |
+| `/oh-my-claudecode:external-context` | 병렬 document-specialist로 외부 웹·문서 조회 |
+| `/oh-my-claudecode:tdd` | 합의된 경계에서 테스트 먼저, red/green 한 사이클씩 |
+| `/oh-my-claudecode:ai-slop-cleaner` | AI가 만든 군더더기 코드를 삭제 우선으로 정리 |
+| `/oh-my-claudecode:cancel` | 실행 중인 OMC 모드(autopilot/ralph/ultragoal/team 등) 취소·정리 |
+| `/oh-my-claudecode:hud` | HUD(상태줄) 레이아웃·프리셋 설정 |
+| `/oh-my-claudecode:omc-setup` | OMC 설치·갱신 |
+| `/oh-my-claudecode:omc-doctor` | OMC 설치 문제 진단·수정 |
+| `/oh-my-claudecode:wiki` | 세션 간 쌓이는 마크다운 지식 베이스 — **이 셋업에서는 claude-mem 사용** |
+| `/oh-my-claudecode:remember` | 프로젝트 지식을 어디에 둘지 정리 — **이 셋업에서는 claude-mem 사용** |
+| `/oh-my-claudecode:deepinit` | 계층형 AGENTS.md로 코드베이스 심층 초기화 |
+| `/oh-my-claudecode:visual-verdict` | 스크린샷과 기준 이미지를 비교하는 시각 QA 판정 |
+| `/oh-my-claudecode:skillify` | 세션의 반복 워크플로를 스킬 초안으로 변환 |
+
+### claude-mem (`/claude-mem:<스킬>`)
+
+세션 간 영구 메모리와 to-do/작업 상태를 담당합니다. 이 셋업의 메모리 저장소는 claude-mem 하나입니다.
+
+<details><summary>사용자용 스킬 26종</summary>
+
+| 명령 | 설명 |
+|---|---|
+| `/claude-mem:mem-search` | 영구 메모리 검색 (search → timeline → get_observations 3단계) |
+| `/claude-mem:smart-explore` | tree-sitter AST로 토큰을 아끼는 구조 기반 코드 검색 |
+| `/claude-mem:knowledge-agent` | 관찰 기록으로 질의 가능한 지식 베이스 구성 |
+| `/claude-mem:make-plan` | 문서 조사가 포함된 단계별 구현 계획 작성 |
+| `/claude-mem:do` | 서브에이전트로 단계별 계획 실행 (`make-plan` 결과용) |
+| `/claude-mem:handoff` | 새 세션이 이어받을 `HANDOFF.md` 생성 |
+| `/claude-mem:timeline-report` | 프로젝트 전체 개발 이력을 "Journey Into [Project]" 보고서로 작성 |
+| `/claude-mem:standup` | worktree/브랜치/PR을 비교해 통합 계획을 만드는 읽기 전용 스탠드업 |
+| `/claude-mem:weekly-digests` | 전체 타임라인을 주 단위 서술 요약으로 생성 |
+| `/claude-mem:learn-codebase` | 소스 파일을 전부 읽어 코드베이스 파악 |
+| `/claude-mem:how-it-works` | claude-mem의 관찰 수집·주입·데이터 위치 설명 |
+| `/claude-mem:cloud-sync` | cmem.ai Pro 클라우드 동기화 설정·확인 |
+| `/claude-mem:backup-setup` | 로컬 DB 스냅샷 백업 설정·확인·복원 |
+| `/claude-mem:agent-cost-report` | 기간별 에이전트 비용 보고서 (기본 최근 7일, Claude Code 기록의 토큰을 OpenRouter 정가로 추정, HTML/PDF) |
+| `/claude-mem:request-progress` | 최근 대화를 요청 단위로 묶어 진행 상황 정리 |
+| `/claude-mem:pathfinder` | 코드베이스를 기능별 플로차트로 그리고 중복 관심사·통합 구조 제안 |
+| `/claude-mem:what-the` | 기술적인 대상을 평이한 말로 풀어 설명 |
+| `/claude-mem:babysit` | PR 리뷰·CI가 머지 가능해질 때까지 감시 |
+| `/claude-mem:oh-my-issues` | GitHub 이슈 백로그를 근본 원인별로 묶어 정리 |
+| `/claude-mem:owner-goals` | 사용자가 직접 쓴 프롬프트에서 목표를 영역별로 정리 |
+| `/claude-mem:design-is` | Dieter Rams의 좋은 디자인 10원칙으로 디자인 감사 |
+| `/claude-mem:wowerpoint` | 문서 하나를 슬라이드 덱으로 변환 |
+| `/claude-mem:screenpipe` | Screenpipe가 기록한 화면·음성 이력 검색, 선택 저장 |
+| `/claude-mem:mode-creator` | 커스텀 claude-mem 모드 생성·설치·검증 |
+| `/claude-mem:childhood` | 배포 후 릴리스(패키지·프로덕션·늦은 CI)를 지켜봄 |
+| `/claude-mem:ccs-align` | CCS Align 시트의 시간별 점검 사이클 실행 |
+
+</details>
+
+- **유지보수용(일반 사용 안 함):** `build`, `build-and-release`, `release`, `version-bump`
+- **MCP 도구:** `search`, `timeline`, `get_observations`, `save_memory`, `work_state_write`, `work_state_read`, `smart_search`, `smart_outline`, `smart_unfold`
+- **CLI:** 진단 `npx claude-mem doctor`, 텔레메트리 끄기 `npx claude-mem telemetry disable`
+
+### superpowers (개인 스킬, 접두사 없음)
+
+| 명령 | 설명 |
+|---|---|
+| `/brainstorming` | 새 기능·컴포넌트 등 창작 작업 전 아이디어 탐색 (선택) |
+| `/writing-plans` | 스펙이 있는 다단계 작업의 계획 작성 (선택) |
+| `/executing-plans` | 현재 세션에서 구현자가 직접 계획 실행 (선택) |
+| `/subagent-driven-development` | 독립 작업으로 나뉜 계획을 서브에이전트로 실행 (선택) |
+| `/dispatching-parallel-agents` | 상태를 공유하지 않는 독립 작업 2개 이상을 병렬 처리 |
+| `/test-driven-development` | 기능·버그 수정 전에 테스트부터 작성 |
+| `/systematic-debugging` | 버그·테스트 실패 시 수정 전에 체계적으로 원인 분석 |
+| `/verification-before-completion` | 완료·통과를 주장하기 전에 검증 명령 실행과 출력 확인 |
+| `/requesting-code-review` | 작업 완료·머지 전 요구사항 충족 리뷰 요청 |
+| `/receiving-code-review` | 리뷰 피드백을 기술적으로 검증한 뒤 반영 |
+| `/using-git-worktrees` | 기능 작업을 격리된 worktree에서 진행 |
+| `/finishing-a-development-branch` | 구현 완료 후 통합 방식 결정 |
+| `/writing-skills` | 스킬 작성·수정·배포 전 검증 |
+| `/diagnosing-superpowers` | superpowers 세션이 잘못됐을 때 원인 분석·버그 리포트 작성 |
+
+- `brainstorming`·`writing-plans`·`executing-plans`·`subagent-driven-development`는 OMC 워크플로(`plan`/`deep-interview`/`execute`)가 우선합니다([`agent-orchestration`](skills/agent-orchestration/SKILL.md) §3b).
+- `using-superpowers`는 OMC 루프 권한과 충돌해 일부러 설치하지 않았습니다.
+
+### ui-ux-pro-max (`/ui-ux-pro-max:<스킬>`)
+
+| 명령 | 설명 |
+|---|---|
+| `/ui-ux-pro-max:ui-ux-pro-max` | 웹·모바일·데스크톱 UI/UX 설계·리뷰, 팔레트·폰트·스타일 검색 |
+| `/ui-ux-pro-max:design-system` | 토큰 구조(primitive→semantic→component), 컴포넌트 명세, 슬라이드 생성 |
+| `/ui-ux-pro-max:ui-styling` | shadcn/ui + Tailwind CSS로 접근성 있는 UI 스타일링 |
+| `/ui-ux-pro-max:design` | 브랜드 아이덴티티·토큰·로고 생성 등 종합 디자인 |
+| `/ui-ux-pro-max:brand` | 브랜드 보이스·시각 아이덴티티·메시지 프레임워크 |
+| `/ui-ux-pro-max:banner-design` | SNS·광고·웹 히어로·인쇄용 배너 디자인 |
+| `/ui-ux-pro-max:slides` | Chart.js 기반 전략 HTML 프레젠테이션 |
+
+운영자/제어 화면은 `robot-hmi-design`이 우선입니다.
+
+### 그림·이펙트·영상
+
+| 명령 | 설명 | 비고 |
+|---|---|---|
+| `/anatomy` | 기술 개념을 실물 장치처럼 보여주는 인터랙티브 아이소메트릭 SVG | 공개 갤러리 게시는 사용자 명시 승인 후에만 |
+| `/pixelfx:pixelfx` | pixelfx 라이브러리(244종)로 픽셀아트 이펙트·스프라이트 애니메이션 | 플러그인형, 접두사 필요 |
+
+### remotion (개인 스킬, 접두사 없음)
+
+| 명령 | 설명 |
+|---|---|
+| `/remotion-best-practices` | 모든 Remotion 스킬의 라우터 |
+| `/remotion-create` | 새 Remotion 영상 생성 |
+| `/remotion-render` | 영상·스틸·편집 가능한 OpenTimelineIO 타임라인 내보내기 |
+| `/remotion-studio` | 영상 미리보기 |
+| `/remotion-captions` | 자막 전사·표시·애니메이션 |
+| `/remotion-maps` | 지도 애니메이션 |
+| `/remotion-markup` | 콘텐츠·애니메이션·이펙트 모범 사례 |
+| `/remotion-multimedia` | Mediabunny 다루기 |
+| `/remotion-interactivity` | Studio에서 레이어·타이밍·스타일을 편집할 수 있게 마크업 구성 |
+| `/remotion-saas` | Remotion으로 앱 만들기 |
+| `/remotion-docs` | Remotion 문서 검색 |
+| `/remotion-license` | 라이선스 정보·약관·구매처 |
+| `/remotion-upgrade` | Remotion 및 관련 패키지 업그레이드 |
+
+Remotion 본체는 자체 라이선스입니다. 개인·직원 3명 이하 영리 회사·비영리·평가용은 무료이고, 그 이상은 유료 Company License이므로 상업적 사용 전에 `/remotion-license`로 확인하세요.
+
+### marketing-skills (`/marketing-skills:<스킬>`, 53종)
+
+<details><summary>카테고리별 스킬 이름</summary>
+
+| 분류 | 스킬 |
+|---|---|
+| CRO/전환 | `cro`, `copywriting`, `copy-editing`, `popups`, `signup`, `onboarding`, `paywalls`, `offers`, `pricing`, `ab-testing`, `marketing-psychology` |
+| SEO/콘텐츠 | `seo-audit`, `ai-seo`, `programmatic-seo`, `schema`, `site-architecture`, `content-strategy`, `competitors`, `free-tools`, `link-building`, `directory-submissions` |
+| 광고/크리에이티브 | `ads`, `ad-creative`, `image`, `video`, `aso` |
+| 세일즈 | `cold-email`, `prospecting`, `sales-enablement`, `revops`, `sms`, `referrals` |
+| 성장/커뮤니티 | `social`, `emails`, `community-marketing`, `influencer-marketing`, `co-marketing`, `lead-magnets`, `events`, `public-relations`, `churn-prevention` |
+| 측정 | `analytics`, `attribution`, `conversion-tracking` |
+| 전략/리서치 | `marketing-plan`, `product-marketing`, `marketing-ideas`, `marketing-loops`, `marketing-council`, `competitor-profiling`, `reverse-engineer-marketing`, `customer-research`, `launch` |
+
+</details>
+
+호출 예: `/marketing-skills:copywriting`, `/marketing-skills:seo-audit`
+
+### 참고: freellmapi
+
+스킬이 아니며 설치하지 않았습니다. 무료 LLM 프록시이므로 [연동 외부 플러그인](#연동-외부-플러그인-companion) 표의 주의점을 확인하세요.
+
 ## 오케스트레이션 (Fable 지휘 + oh-my-claudecode)
 
 메인 세션(기본값: `fable` 별칭 — 최신 Fable 릴리스)이 계획·모드 선택·검증·승인을 맡고, 실제 작업은 OMC 워크플로와 에이전트가 합니다.
