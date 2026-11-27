@@ -114,6 +114,7 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 - **하드웨어 규칙:** 보드 플래시, 실제 장치 명령, OTA, 로봇 배포, PCB 제조사 업로드·부품 주문, push·삭제는 메인 세션에서 사용자 승인 후에만 합니다. OMC 워커나 루프(`team`/`autopilot`/`ralph`)는 하지 않습니다.
 - **공식 플러그인(선택):** `playwright@claude-plugins-official` — Playwright MCP로 브라우저 스크린샷·시각 확인.
 - **공식 플러그인(선택):** `figma@claude-plugins-official` — `figma:*` 스킬 + Figma MCP (claude.ai Figma 커넥터와 중복되면 하나만 유지). 둘 다 `orchestration-setup`에서 제안만 합니다.
+- **companion 플러그인(선택):** claude-mem·superpowers·ui-ux-pro-max·anatomy·pixelfx·remotion·marketingskills — OMC처럼 외부 설치만 하고(코드 복사 없음), 라우팅은 `agent-orchestration` §3b를 따릅니다(루프 권한은 OMC). 아래 [연동 외부 플러그인](#연동-외부-플러그인-companion) 참고.
 
 규칙 전체는 `skills/agent-orchestration/SKILL.md`에 있습니다. OMC 설명은 [OMC README](https://github.com/Yeachan-Heo/oh-my-claudecode)를 참고하세요.
 
@@ -179,10 +180,25 @@ miles-dev-skills/
    긴 참고자료는 스킬 폴더 안에 별도 `.md`로 두고 본문에서 링크하면
    필요할 때만 로드됩니다(progressive disclosure).
 
+## 연동 외부 플러그인 (companion)
+
+OMC와 같은 방식으로, 각 업스트림에서 설치하고 이 저장소에는 코드를 복사하지 않습니다. `orchestration-setup` 3b 단계에서 그룹별로 제안만 하며(수락한 것만 설치, 이미 있으면 건너뜀), 라우팅·우선순위는 `skills/agent-orchestration/SKILL.md` §3b에 있습니다.
+
+| 이름 | 용도 | 설치 ID | 주의점 |
+|---|---|---|---|
+| [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) | 세션 간 영구 메모리, to-do/작업 상태(`work_state_write`/`read`, `save_memory`) | `claude-mem@thedotmack` | 모든 세션 hooks + 로컬 worker, 데이터 `~/.claude-mem`. Windows는 `npx claude-mem install` 후 터미널/IDE 재시작, PATH 오류 시 `npx claude-mem doctor`. 익명 텔레메트리 기본 ON(`npx claude-mem telemetry disable`), 클라우드 동기화는 opt-in(`CLAUDE_MEM_ONLINE_OPTIN=false`), observer가 OpenRouter/Gemini면 활동 내용이 해당 업체로 전송 |
+| [superpowers](https://github.com/obra/superpowers) (MIT) | TDD·systematic-debugging·verification-before-completion 등 프로세스 스킬 | `superpowers@superpowers-dev` (권장: 스킬 복사) | 플러그인형은 SessionStart hook으로 `using-superpowers`를 주입해 OMC 루프 권한과 충돌 → `using-superpowers`를 뺀 `skills/*`만 `~/.claude/skills/`에 복사. brainstorming/writing-plans/executing-plans/subagent-driven-development보다 OMC `plan`/`deep-interview`/`execute`가 우선 |
+| [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT) | 디자인 토큰·팔레트·폰트·스타일 검색 (스킬 7종, 로컬 Python 3 검색) | `ui-ux-pro-max@ui-ux-pro-max-skill` | `frontend-design`·OMC `designer`와 겹침. 운영자/제어 화면은 `robot-hmi-design` 우선 |
+| [anatomy](https://github.com/wheresryan22/anatomy) (MIT) | 아이소메트릭 SVG 설명 그림 | — (`npx skills add wheresryan22/anatomy -g -a claude-code` 또는 `~/.claude/skills/anatomy`에 clone) | Node 20.10+, Chrome. `scripts/publish.mjs`는 공개 갤러리에 GitHub 사용자명·프롬프트·모델·시간/토큰(세션 로그에서 읽음)을 올림 → 사용자 명시 승인 시에만, `--no-session`으로 로그 읽기 방지 |
+| [pixelfx](https://github.com/patch-gg/pixelfx) (MIT) | 게임/픽셀아트 이펙트 (244 fx) | `pixelfx@pixelfx` | Node 18+, ffmpeg 선택 |
+| [remotion](https://github.com/remotion-dev/remotion) (스킬 MIT) | 코드로 영상 제작 (`remotion-*` 13종) | `remotion@remotion` | Remotion 본체는 자체 라이선스: 개인·직원 3명 이하 영리 회사·비영리·평가용은 무료, 그 이상 회사는 유료 Company License — 상업적 사용 전 확인 |
+| [marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) | 마케팅 카피·SEO·CRO·광고·그로스 (53종) | `marketing-skills@marketingskills` | 스킬 목록이 커서 상시 토큰 비용, README에 파트너 광고 포함 |
+| [freellmapi](https://github.com/tashfeenahmed/freellmapi) (MIT) | 무료 LLM 공급자들을 묶은 로컬 OpenAI 호환 `/v1` 프록시 (Claude 플러그인 아님) | **미설치** (셋업 대상 아님) | `curl \| bash` 설치 스크립트는 먼저 읽어볼 것. 프롬프트가 제3자 무료 엔드포인트로 가므로 코드·비밀·고객 데이터 금지. README상 개인 실험용, 각 공급자 약관 적용 |
+
 ## 함께 쓰면 좋은 외부 플러그인 (리서치 상위권)
 
 - **Context7** — React/Next.js 등 최신 라이브러리 문서 주입 (설치 34만+)
-- **Superpowers** — 계획→스펙→테스트 워크플로 (설치 75만+)
+- **Superpowers** — 계획→스펙→테스트 워크플로 (설치 75만+) → 연동 방식은 위 [companion 표](#연동-외부-플러그인-companion) 참고
 - **Playwright** (`playwright@claude-plugins-official`) — 웹 대시보드 E2E·스크린샷 확인 (`orchestration-setup`에서 선택 설치)
 - **GitHub Plugin** — PR 리뷰/이슈 연동
 - **ros2-engineering-skills** (dbwls99706) — 더 깊은 ROS 2 레퍼런스가 필요할 때

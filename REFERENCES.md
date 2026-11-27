@@ -137,6 +137,17 @@
 
 - [oh-my-claudecode (OMC)](https://github.com/Yeachan-Heo/oh-my-claudecode) — MIT. 멀티 에이전트 오케스트레이션(team, autopilot, ralph, ralplan, execute, verify), 19개 모델 고정 에이전트, HUD 상태줄. miles-dev-skills의 `agent-orchestration`과 `orchestration-setup`이 이 플러그인을 전제로 합니다(코드는 복사하지 않고 플러그인으로 설치).
 
+아래 companion 도구도 같은 방식(업스트림에서 설치, 코드 복사 없음)으로 연동합니다. `orchestration-setup` 3b 단계에서 그룹별로 제안만 합니다.
+
+- [claude-mem](https://github.com/thedotmack/claude-mem) — Apache-2.0. 세션 간 영구 메모리(hooks + MCP 도구 `search`/`timeline`/`get_observations`/`save_memory`/`work_state_*`). `claude-mem@thedotmack`.
+- [superpowers](https://github.com/obra/superpowers) — MIT. 프로세스 스킬 15종(TDD, systematic-debugging, verification-before-completion 등). `using-superpowers`를 뺀 개인 스킬 복사 방식 권장.
+- [ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — MIT. UI/UX 디자인 스킬 7종 + 로컬 Python BM25 디자인 DB 검색. `ui-ux-pro-max@ui-ux-pro-max-skill`.
+- [anatomy](https://github.com/wheresryan22/anatomy) — MIT. 아이소메트릭 SVG 설명 그림 스킬 1종 (플러그인 매니페스트 없음, `~/.claude/skills/anatomy`).
+- [pixelfx](https://github.com/patch-gg/pixelfx) — MIT. 픽셀아트 이펙트 라이브러리(244 fx) + 스킬. `pixelfx@pixelfx`.
+- [remotion](https://github.com/remotion-dev/remotion) — 플러그인/스킬은 MIT, Remotion 본체는 자체 라이선스(직원 3명 초과 영리 회사는 유료 Company License). `remotion@remotion` (마켓플레이스 소스 `remotion-dev/claude-code-plugin`).
+- [marketingskills](https://github.com/coreyhaines31/marketingskills) — MIT. 마케팅 스킬 53종(CRO, 카피, SEO, 광고, 세일즈, 그로스, 분석, 전략). `marketing-skills@marketingskills`.
+- [freellmapi](https://github.com/tashfeenahmed/freellmapi) — MIT. Claude 플러그인이 아닌 로컬 OpenAI 호환 `/v1` 프록시(무료 LLM 공급자 묶음). 셋업에서 설치하지 않음 — 정보·주의 사항만 README에 기재.
+
 ## 출처
 
 - [Anthropic 공식 플러그인 디렉토리](https://claude.com/plugins) / [claude-plugins-official](https://github.com/anthropics/claude-plugins-official)

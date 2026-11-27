@@ -78,6 +78,40 @@ Let `$OMC` = the newest version dir under `~/.claude/plugins/cache/omc/oh-my-cla
    Figma adds ~2.6k always-on tokens and may duplicate a claude.ai Figma connector already present — check `/mcp` and keep one. KiCAD-MCP-Server is also offer-only: follow `skills/kicad-pcb` ("KiCAD MCP (optional)"), don't improvise its install.
    Check: `claude plugin list` shows each plugin the user accepted.
 
+## 3b. Companion plugins (offer only, per group)
+
+External tools, installed from their own upstream like OMC — never copied into `$REPO`. Offer each group once; install only what the user accepts. Per tool: skip if `claude plugin list` already shows the id or `~/.claude/skills/<name>` exists (report 건너뜀). Marketplace pattern, same as step 2:
+
+```bash
+claude plugin marketplace list
+claude plugin marketplace add <upstream-url>      # if <marketplace> missing
+claude plugin marketplace update <marketplace>
+claude plugin install <plugin-id>                 # or: plugin update …
+```
+
+| Group | Tool | Upstream (license) | Marketplace | Plugin id |
+|---|---|---|---|---|
+| a | claude-mem | `https://github.com/thedotmack/claude-mem` (Apache-2.0) | `thedotmack` | `claude-mem@thedotmack` |
+| a | superpowers | `https://github.com/obra/superpowers` (MIT) | `superpowers-dev` | `superpowers@superpowers-dev` (prefer skills-copy mode, below) |
+| b | ui-ux-pro-max | `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` (MIT) | `ui-ux-pro-max-skill` | `ui-ux-pro-max@ui-ux-pro-max-skill` |
+| b | anatomy | `https://github.com/wheresryan22/anatomy` (MIT) | — (no plugin manifest) | — (skill dir `~/.claude/skills/anatomy`) |
+| b | pixelfx | `https://github.com/patch-gg/pixelfx` (MIT) | `pixelfx` | `pixelfx@pixelfx` |
+| c | remotion | `https://github.com/remotion-dev/claude-code-plugin` (skills MIT; Remotion itself custom license) | `remotion` | `remotion@remotion` |
+| c | marketingskills | `https://github.com/coreyhaines31/marketingskills` (MIT) | `marketingskills` | `marketing-skills@marketingskills` |
+
+Check (each accepted tool): `claude plugin details <plugin-id>` lists its skills, or `ls ~/.claude/skills/<name>` for skill-dir installs.
+
+Caveats — tell the user before installing:
+- **claude-mem**: hooks on SessionStart/UserPromptSubmit/PreToolUse/PostToolUse/Stop/SessionEnd, MCP tools (`search`, `timeline`, `get_observations`, `save_memory`, `work_state_write`/`work_state_read`), a local worker, data in `~/.claude-mem`. Hooks run the `claude-mem` launcher from PATH: on Windows `npx claude-mem install` puts it at `%LOCALAPPDATA%\claude-mem\bin\claude-mem.exe` and adds it to the user Path — the user must restart the terminal/IDE. On `Executable not found in $PATH: "claude-mem"` run `npx claude-mem doctor`. Anonymous telemetry is ON by default — offer `npx claude-mem telemetry disable`. Cloud sync is opt-in; skip sign-in with env `CLAUDE_MEM_ONLINE_OPTIN=false`. If the observer provider is OpenRouter/Gemini, session activity is sent to that provider.
+- **superpowers**: the plugin form adds a SessionStart hook (startup|clear|compact) that injects `using-superpowers/SKILL.md` with a "must invoke any skill that 1% applies" rule — it competes with OMC as loop authority. Recommended: skills-copy mode without the hook — clone the upstream to a temp dir and copy every `skills/*` dir **except `using-superpowers`** into `~/.claude/skills/`. Install the plugin form only if the user insists after hearing this.
+- **ui-ux-pro-max**: 7 skills; its search runs locally with Python 3 over a CSV design DB. Overlaps `frontend-design` and OMC `designer` — see `agent-orchestration` §3b for precedence.
+- **anatomy**: install with `npx skills add wheresryan22/anatomy -g -a claude-code` or `git clone https://github.com/wheresryan22/anatomy ~/.claude/skills/anatomy`. Needs Node 20.10+, Chrome for its checks. `scripts/publish.mjs` publishes to a public community gallery via a gh PR and includes the GitHub username, prompt, model and time/token counts read from the Claude Code session log — run it only with explicit user approval, in the main session; `--no-session` avoids reading the log.
+- **pixelfx**: Node >= 18; ffmpeg optional.
+- **remotion**: 13 `remotion-*` skills. The plugin/skills are MIT, but Remotion itself is free only for individuals, for-profit orgs with up to 3 employees, non-profits and evaluation; larger companies need a paid Company License — say this before installing. If `~/.claude/skills/remotion-*` dirs already exist, skip the plugin (don't load both).
+- **marketingskills**: 53 skills → a large always-on skill listing; its README contains partner ad blocks.
+- Verify marketplace names/ids with `claude plugin marketplace list` after `add`; if they differ from the table, report and stop for that tool.
+- **freellmapi** is not a Claude plugin and setup does not install it — see README ("연동 외부 플러그인").
+
 ## 4. Default model = Fable
 
 - Read `~/.claude/settings.json`. `"model": "fable"` already → skip. Keep the alias, not a pinned ID, so a new Fable release needs no settings change. Don't write the resolved release into docs; if the user asks which release it is, read the model ID the running session reports.
@@ -104,6 +138,8 @@ claude plugin details oh-my-claudecode@omc | sed -n 1,9p
 jq '{model, statusLine}' ~/.claude/settings.json
 grep -cE 'OMC:START|OMC:END|miles-orchestration:(start|end)' ~/.claude/CLAUDE.md   # → 4
 claude -p --model haiku "List only subagent type names starting with oh-my-claudecode: or miles-dev-skills:, one per line."
+claude plugin list                    # companion ids the user accepted (step 3b)
+ls ~/.claude/skills                   # skill-dir companions: superpowers skills (no using-superpowers), anatomy, remotion-*
 ```
 
 Tell the user to **start a new Claude Code session** (current session keeps its model, plugins and CLAUDE.md). HUD appearance and real `team`/`autopilot` runs are 미검증 until they try them.
@@ -113,4 +149,5 @@ Tell the user to **start a new Claude Code session** (current session keeps its 
 - `claude plugin uninstall oh-my-claudecode@omc` (and/or `miles-dev-skills@miles-dev-skills`)
 - Restore `~/.claude/settings.json` and `~/.claude/CLAUDE.md` from the `.bak-*` files (OMC also leaves `CLAUDE.md.backup.<timestamp>`)
 - `rm -rf ~/.claude/hud` if the HUD was installed by this setup
+- Companions (step 3b): `claude plugin uninstall <plugin-id>` for each id installed (`claude-mem@thedotmack`, `superpowers@superpowers-dev`, `ui-ux-pro-max@ui-ux-pro-max-skill`, `pixelfx@pixelfx`, `remotion@remotion`, `marketing-skills@marketingskills`); remove the skill dirs this setup copied into `~/.claude/skills/` (superpowers skills, `anatomy`, `remotion-*`). `~/.claude-mem` data is left in place unless the user asks to delete it.
 - Temporary disable without uninstall: env `DISABLE_OMC=1`

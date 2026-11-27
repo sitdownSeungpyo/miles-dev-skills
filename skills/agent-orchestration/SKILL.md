@@ -66,10 +66,28 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 ## 3. Hardware overlay (OMC doesn't know these — always apply)
 
 - **Gate**: any diff touching firmware, drivers, ISRs, control loops, motor/actuator commands, CAN/UART/I2C/SPI protocol, OTA, E-stop paths, or UI STOP/deadman/teleop command paths must pass `miles-dev-skills:hw-safety-reviewer` before you report it done.
-- **Workers never**: flash boards, send commands to live devices, run OTA, deploy to robots, upload to a PCB fab, order parts, push, or delete. Put this in every brief for `executor`/`team`/`autopilot`.
+- **Workers never**: flash boards, send commands to live devices, run OTA, deploy to robots, upload to a PCB fab, order parts, publish to external galleries, push, or delete. Put this in every brief for `executor`/`team`/`autopilot`.
 - **Done ≠ compiled**: for firmware, `verify` can only prove host builds/tests. Report as "호스트 빌드·테스트 통과, 보드 미검증" until on-target checks run (CLAUDE.md §6).
 - **Domain skills in briefs**: tell workers which miles skill applies (`embedded-firmware`, `ros2-dev`, `hw-debug`, `platformio-arduino`, `api-backend`, `web-frontend`, `flutter-app`, `robot-hmi-design`, `kicad-pcb`, `robot-deploy`).
 - **Commit format**: repo CLAUDE.md §7 wins over OMC/git-master defaults (Korean `[tag]` subject, no AI trailers).
+
+## 3b. Companion skills (external, installed by `orchestration-setup` step 3b — use only if present)
+
+| Need | Skill / plugin |
+|---|---|
+| Durable memory, to-do / multi-step work state | `claude-mem` — `work_state_write` / `work_state_read`, `save_memory` |
+| UI design tokens, palettes, fonts, styles | `ui-ux-pro-max` (with OMC `designer`; `robot-hmi-design` still owns operator/control screens) |
+| Explainer figures (isometric SVG) | `anatomy` |
+| Game / pixel-art effects | `pixelfx` |
+| Programmatic video | `remotion-*` |
+| Marketing copy, SEO, CRO | `marketing-skills:*` |
+| TDD / debugging / verification discipline | superpowers `test-driven-development`, `systematic-debugging`, `verification-before-completion` (supporting skills) |
+
+- **OMC is the single loop authority.** superpowers process skills (`brainstorming`, `writing-plans`, `executing-plans`, `subagent-driven-development`) never replace `deep-interview`/`plan`/`ralplan`/`execute`/`team`.
+- **External publish = main session + user approval**: anatomy gallery publish (`scripts/publish.mjs`, it reads the session log) and any other upload to a public gallery or service.
+- **remotion**: check the Remotion license (Company License for orgs over 3 employees) before commercial use.
+- **freellmapi** (third-party free LLM proxy): never for code, secrets, or customer data.
+- Briefs name the companion skill to use, like domain skills (§3).
 
 ## 4. Brief template (the agent knows only what you write)
 
@@ -77,7 +95,7 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 Goal: <outcome, one sentence>
 Context: <what you know / ruled out>
 Scope: <files/dirs it may touch; what it must NOT touch>
-Constraints: <repo CLAUDE.md; miles skill to follow; no flash/device/deploy/fab upload/part order/push/commit>
+Constraints: <repo CLAUDE.md; miles skill to follow; no flash/device/deploy/fab upload/part order/external publish/push/commit>
 Done when: <tests/behavior that must hold>
 Return: <changed files + summary + verbatim command output + open questions>
 ```
