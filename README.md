@@ -2,7 +2,7 @@
 
 로봇·임베디드·웹·앱 개발 작업에 특화된 개인용 Claude Code 스킬/플러그인 모음입니다.
 전세계 개발자들이 가장 많이 쓰는 스킬·플러그인 상위 100개 리서치(→ [REFERENCES.md](REFERENCES.md))를
-기반으로, 검증된 패턴만 추려 12개 스킬과 1개 서브에이전트로 작성했습니다.
+기반으로, 검증된 패턴만 추려 14개 스킬과 1개 서브에이전트로 작성했습니다.
 멀티 에이전트 오케스트레이션은 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)(OMC, MIT) 위에서 동작하며,
 miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인 스킬을 그 위에 얹습니다.
 
@@ -18,6 +18,8 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 | `web-frontend` | 웹 | React/Next.js UI, 실시간 로봇 대시보드 개발 시 |
 | `api-backend` | 웹/서버 | FastAPI/Node API, 텔레메트리 수집, 로봇 관제 백엔드 시 |
 | `flutter-app` | 앱 | Flutter 앱, BLE/WiFi 로봇 컨트롤러 앱 개발 시 |
+| `robot-hmi-design` | UI/HMI | 운영자 UI, 로봇 대시보드, 텔레옵 콘솔, 펜던트, E-stop UI 설계·리뷰 시 |
+| `kicad-pcb` | 하드웨어(설계) | KiCad 회로도/PCB 설계·리뷰, ERC/DRC, BOM·풋프린트 확인, 거버 출력 시 |
 | `robot-deploy` | 배포 | Docker/ROS 배포, 펌웨어 CI, OTA 업데이트 설계 시 |
 | `agent-orchestration` | 공통(워크플로) | 여러 파일·영역에 걸친 작업 — Fable이 OMC 워크플로·에이전트를 골라 위임하고, 하드웨어 안전 규칙 적용·검증 |
 | `orchestration-monitor` | 모니터링 | "모니터 띄워줘" — 모델·서브에이전트 작업 현황과 토큰 사용량 GUI (cmux 분할창/브라우저) |
@@ -67,6 +69,16 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 
 → Riverpod provider로 연결 상태(scanning → connecting → discovering → ready → lost)를 노출하고, 백오프 재연결과 Android 12+ `BLUETOOTH_SCAN/CONNECT` 권한을 설정합니다. 화면은 `AsyncValue`의 loading/error/data 세 상태를 모두 처리합니다.
 
+### `robot-hmi-design`
+> 예: "태블릿용 로봇 텔레옵 화면 설계해줘. 장갑 끼고 한 손으로 써야 해."
+
+→ 정지 버튼을 모든 화면의 고정 위치에 가장 크게 두고(확인 없이 한 번에 전송, 로봇 응답 전까지 "정지 요청 중" 표시), 로봇 모드를 텍스트로 항상 보여줍니다. 지령값과 실제값, 지연 시간, 데이터 수신 시각을 따로 표시하고, 홀드형 deadman을 놓으면 정지하게 하며 로봇 측 워치독을 요구합니다. 일반 디자인 작업은 `design-skills:*`·`frontend-design`에, 구현은 `web-frontend`/`flutter-app`에 넘깁니다.
+
+### `kicad-pcb`
+> 예: "모터 드라이버 보드 발주 전에 KiCad 파일 리뷰해줘. 전원 입력은 배터리 직결이야."
+
+→ `kicad-cli sch erc` → `kicad-cli pcb drc --schematic-parity` → BOM·풋프린트 핀 매핑 확인 → 거버/드릴/좌표 파일 출력 순서로 진행합니다. 역극성 보호, 전류 루프·켈빈 센싱, 게이트 드라이버 배치, CAN/RS-485 종단·ESD, 커넥터 키잉, 테스트 포인트, E-stop 회로 분리를 체크리스트로 보고, 수치 한계는 데이터시트·제조사 공정 능력 기준으로만 씁니다. 결과는 **설계 검토만, 실측 미검증**으로 보고하며, 제조사 업로드·부품 주문은 사용자 승인 후 메인 세션에서 합니다.
+
 ### `robot-deploy`
 > 예: "ROS 2 노드를 Docker로 묶고 로봇 두 대에 단계적으로 배포하는 계획 짜줘."
 
@@ -99,7 +111,9 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 - **기본 흐름:** `plan`/`ralplan` → `execute`(독립 작업이 여럿이면 `/team`) → `review` → `verify`. 요구사항이 모호하면 먼저 `deep-interview`.
 - **OMC 에이전트(기본 모델):** `explore`·`writer`(Haiku), `executor`·`debugger`·`tracer`·`test-engineer`·`verifier`·`designer`(Sonnet), `architect`·`code-reviewer`·`security-reviewer`·`critic`·`planner`(Opus) 등 19종. 이 저장소 규칙에서는 `executor`·`debugger`를 `model: opus`로 호출합니다(작업 모델 = Opus).
 - **miles 전용 에이전트:** `hw-safety-reviewer`(Opus, 읽기 전용). 펌웨어·드라이버·ISR·제어 루프·버스 프로토콜·E-stop·OTA 변경의 필수 관문입니다.
-- **하드웨어 규칙:** 보드 플래시, 실제 장치 명령, OTA, 로봇 배포, push는 메인 세션에서 사용자 승인 후에만 합니다. OMC 워커나 루프(`team`/`autopilot`/`ralph`)는 하지 않습니다.
+- **하드웨어 규칙:** 보드 플래시, 실제 장치 명령, OTA, 로봇 배포, PCB 제조사 업로드·부품 주문, push·삭제는 메인 세션에서 사용자 승인 후에만 합니다. OMC 워커나 루프(`team`/`autopilot`/`ralph`)는 하지 않습니다.
+- **공식 플러그인(선택):** `playwright@claude-plugins-official` — Playwright MCP로 브라우저 스크린샷·시각 확인.
+- **공식 플러그인(선택):** `figma@claude-plugins-official` — `figma:*` 스킬 + Figma MCP (claude.ai Figma 커넥터와 중복되면 하나만 유지). 둘 다 `orchestration-setup`에서 제안만 합니다.
 
 규칙 전체는 `skills/agent-orchestration/SKILL.md`에 있습니다. OMC 설명은 [OMC README](https://github.com/Yeachan-Heo/oh-my-claudecode)를 참고하세요.
 
@@ -169,8 +183,9 @@ miles-dev-skills/
 
 - **Context7** — React/Next.js 등 최신 라이브러리 문서 주입 (설치 34만+)
 - **Superpowers** — 계획→스펙→테스트 워크플로 (설치 75만+)
-- **Playwright Plugin** — 웹 대시보드 E2E 테스트
+- **Playwright** (`playwright@claude-plugins-official`) — 웹 대시보드 E2E·스크린샷 확인 (`orchestration-setup`에서 선택 설치)
 - **GitHub Plugin** — PR 리뷰/이슈 연동
 - **ros2-engineering-skills** (dbwls99706) — 더 깊은 ROS 2 레퍼런스가 필요할 때
+- **[KiCAD-MCP-Server](https://github.com/mixelpixx/KiCAD-MCP-Server)** (mixelpixx, MIT) — KiCad 9/10 ERC/DRC·내보내기를 MCP로 실행 (`kicad-pcb` 스킬에서 선택 사용, 쓰기 전 git 커밋 필수)
 
 전체 순위는 [REFERENCES.md](REFERENCES.md) 참고.

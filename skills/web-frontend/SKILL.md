@@ -28,6 +28,7 @@ Production React/Next.js + TypeScript standards, with patterns for real-time rob
 - ROS integration: `roslibjs` + rosbridge for quick dashboards; use typed message interfaces and a single `Ros` instance.
 - Command paths (e-stop, teleop): optimistic UI is forbidden — reflect only acknowledged state, and design for stale/disconnected states explicitly.
 - Video: WebRTC for low-latency camera streams; MJPEG only for bench tools.
+- Operator/control UIs (E-stop placement, alarms, robot mode, teleop feedback): apply `robot-hmi-design` design rules on top of this skill.
 
 ## Performance
 

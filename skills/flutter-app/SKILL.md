@@ -28,6 +28,7 @@ Production Flutter standards, with patterns for device-control / robot companion
 - **WiFi/WebSocket to robot**: `web_socket_channel` with reconnect + heartbeat; same rule as web — command UI reflects only acknowledged state, e-stop is never optimistic.
 - **USB serial** (Android): `usb_serial`; handle detach events.
 - High-rate telemetry: buffer in the data layer, emit to UI at ≤15 Hz; charts with `fl_chart` on decimated data.
+- Operator/control screens (E-stop placement, alarms, robot mode, teleop deadman, glove/outdoor use): apply `robot-hmi-design` design rules on top of this skill.
 
 ## Platform channels
 

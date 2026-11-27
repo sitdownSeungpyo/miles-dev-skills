@@ -10,7 +10,7 @@ The main session is the **orchestrator** (default model: the `fable` alias set b
 **Core rules**
 1. Delegate the work, never the judgment. A subagent report is 추정 until you verify it (확인함). (`honest-reporting`)
 2. One loop authority per session (OMC rule): don't run `ralph`, `autopilot`, `team`, `/goal` at the same time.
-3. Physical actions — flash, motor/actuator command, bus write to a live device, deploy, OTA, push — stay in the main session with user approval. No OMC worker or loop does them.
+3. Physical actions — flash, motor/actuator command, bus write to a live device, deploy, OTA, push, PCB fab upload / part orders — stay in the main session with user approval. No OMC worker or loop does them.
 4. **Use every tier, every session.** The point of this setup is that Haiku and Sonnet do the work they are good enough for, and the main model keeps the judgment. A session where the main model did all of it is the failure mode this rule exists for (2026-11-08: a whole working day ran on Opus alone — every search, edit and review — and the user noticed). So:
    - Load this skill at the **start** of any multi-step session, not once the work is done.
    - Every Agent call names the OMC/miles agent **and passes `model`** explicitly (§2's column). Without it the call may be labelled `inherit`.
@@ -50,12 +50,13 @@ OMC agents run on their pinned model unless you pass `model`. Defaults:
 | Causal tracing with hypotheses | `oh-my-claudecode:tracer` | Sonnet |
 | Tests, TDD, flaky tests | `oh-my-claudecode:test-engineer` | Sonnet |
 | Completion evidence | `oh-my-claudecode:verifier` | Sonnet |
-| UI / dashboard | `oh-my-claudecode:designer` (+ `web-frontend` / `flutter-app` skill) | Sonnet |
+| UI / dashboard | `oh-my-claudecode:designer` (+ `web-frontend` / `flutter-app` skill; + `robot-hmi-design` for operator/control screens) | Sonnet |
 | Commits / history | `oh-my-claudecode:git-master` — **but follow repo CLAUDE.md commit format, no AI trailers** | Sonnet |
 | Library/SDK docs | `oh-my-claudecode:document-specialist` | Sonnet |
 | Architecture / design advice (read-only) | `oh-my-claudecode:architect` | Opus |
 | Code review | `oh-my-claudecode:code-reviewer` | Opus |
 | Security review | `oh-my-claudecode:security-reviewer` | Opus |
+| PCB / schematic review (ERC/DRC, BOM, fab outputs) | `oh-my-claudecode:architect` (read-only; edits/exports via `executor`) + `kicad-pcb` skill — fab upload / orders stay main-session; schematic changes to E-stop / gate-enable / power path also go to `miles-dev-skills:hw-safety-reviewer` | Opus |
 | Plan critique | `oh-my-claudecode:critic` / `planner` / `analyst` | Opus |
 | Docs / README | `oh-my-claudecode:writer` | Haiku |
 | **Firmware / robot / device-facing change review** | **`miles-dev-skills:hw-safety-reviewer`** | Opus |
@@ -64,10 +65,10 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 
 ## 3. Hardware overlay (OMC doesn't know these — always apply)
 
-- **Gate**: any diff touching firmware, drivers, ISRs, control loops, motor/actuator commands, CAN/UART/I2C/SPI protocol, OTA, or E-stop paths must pass `miles-dev-skills:hw-safety-reviewer` before you report it done.
-- **Workers never**: flash boards, send commands to live devices, run OTA, deploy to robots, push, or delete. Put this in every brief for `executor`/`team`/`autopilot`.
+- **Gate**: any diff touching firmware, drivers, ISRs, control loops, motor/actuator commands, CAN/UART/I2C/SPI protocol, OTA, E-stop paths, or UI STOP/deadman/teleop command paths must pass `miles-dev-skills:hw-safety-reviewer` before you report it done.
+- **Workers never**: flash boards, send commands to live devices, run OTA, deploy to robots, upload to a PCB fab, order parts, push, or delete. Put this in every brief for `executor`/`team`/`autopilot`.
 - **Done ≠ compiled**: for firmware, `verify` can only prove host builds/tests. Report as "호스트 빌드·테스트 통과, 보드 미검증" until on-target checks run (CLAUDE.md §6).
-- **Domain skills in briefs**: tell workers which miles skill applies (`embedded-firmware`, `ros2-dev`, `hw-debug`, `platformio-arduino`, `api-backend`, `web-frontend`, `flutter-app`, `robot-deploy`).
+- **Domain skills in briefs**: tell workers which miles skill applies (`embedded-firmware`, `ros2-dev`, `hw-debug`, `platformio-arduino`, `api-backend`, `web-frontend`, `flutter-app`, `robot-hmi-design`, `kicad-pcb`, `robot-deploy`).
 - **Commit format**: repo CLAUDE.md §7 wins over OMC/git-master defaults (Korean `[tag]` subject, no AI trailers).
 
 ## 4. Brief template (the agent knows only what you write)
@@ -76,7 +77,7 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 Goal: <outcome, one sentence>
 Context: <what you know / ruled out>
 Scope: <files/dirs it may touch; what it must NOT touch>
-Constraints: <repo CLAUDE.md; miles skill to follow; no flash/device/deploy/push/commit>
+Constraints: <repo CLAUDE.md; miles skill to follow; no flash/device/deploy/fab upload/part order/push/commit>
 Done when: <tests/behavior that must hold>
 Return: <changed files + summary + verbatim command output + open questions>
 ```
@@ -100,6 +101,6 @@ Use the Agent tool with `subagent_type: general-purpose` (or `Explore` for searc
 
 1. `ralplan` → plan with units: (A) firmware telemetry field, (B) backend schema/WebSocket, (C) dashboard widget, plus the message format agreed up front.
 2. `explore` (Haiku) maps where telemetry is packed/parsed.
-3. `/team` with 3 units, disjoint scopes, briefs naming `embedded-firmware` / `api-backend` / `web-frontend` and "no flashing".
+3. `/team` with 3 units, disjoint scopes, briefs naming `embedded-firmware` / `api-backend` / `web-frontend` + `robot-hmi-design` (C) and "no flashing".
 4. `verify` on host builds/tests; `code-reviewer` on the full diff; `hw-safety-reviewer` on (A).
 5. Fable merges, reports "호스트 빌드·테스트 통과, 보드 미검증", asks the user before flashing.

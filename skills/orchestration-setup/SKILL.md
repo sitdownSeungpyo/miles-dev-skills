@@ -70,6 +70,13 @@ Let `$OMC` = the newest version dir under `~/.claude/plugins/cache/omc/oh-my-cla
    Check: `echo '{}' | node ~/.claude/hud/omc-hud.mjs` prints an `[OMC#…]` line.
 3. `node "$OMC/scripts/repair-plugin-cache.mjs"`
 4. Not done here (offer only): OMC npm CLI (`npm i -g oh-my-claude-sisyphus`) and tmux for `omc team`; notification integrations (`/oh-my-claudecode:configure-notifications`).
+5. Optional official plugins (offer only; install on a yes):
+   ```bash
+   claude plugin install playwright@claude-plugins-official   # Playwright MCP: browser screenshots / visual checks
+   claude plugin install figma@claude-plugins-official        # figma:* skills + Figma MCP
+   ```
+   Figma adds ~2.6k always-on tokens and may duplicate a claude.ai Figma connector already present — check `/mcp` and keep one. KiCAD-MCP-Server is also offer-only: follow `skills/kicad-pcb` ("KiCAD MCP (optional)"), don't improvise its install.
+   Check: `claude plugin list` shows each plugin the user accepted.
 
 ## 4. Default model = Fable
 

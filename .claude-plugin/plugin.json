@@ -1,7 +1,7 @@
 {
   "name": "miles-dev-skills",
   "description": "Specialized Claude Code skills for robotics (ROS2), embedded firmware (STM32/ESP32), web, and mobile app development",
-  "version": "2.2.5",
+  "version": "2.3.0",
   "author": {
     "name": "miles"
   },
@@ -19,7 +19,10 @@
     "orchestration",
     "subagents",
     "oh-my-claudecode",
-    "hardware-safety"
+    "hardware-safety",
+    "kicad",
+    "pcb",
+    "hmi"
   ],
   "skills": [
     "./skills/honest-reporting",
@@ -30,6 +33,8 @@
     "./skills/web-frontend",
     "./skills/api-backend",
     "./skills/flutter-app",
+    "./skills/robot-hmi-design",
+    "./skills/kicad-pcb",
     "./skills/robot-deploy",
     "./skills/agent-orchestration",
     "./skills/orchestration-monitor",
