@@ -236,7 +236,7 @@ miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인
 
 - **유지보수용(일반 사용 안 함):** `build`, `build-and-release`, `release`, `version-bump`
 - **MCP 도구:** `search`, `timeline`, `get_observations`, `save_memory`, `work_state_write`, `work_state_read`, `smart_search`, `smart_outline`, `smart_unfold`
-- **CLI:** 진단 `npx claude-mem doctor`, 텔레메트리 끄기 `npx claude-mem telemetry disable`
+- **CLI:** 진단 `npx claude-mem doctor`
 
 ### superpowers (개인 스킬, 접두사 없음)
 
@@ -405,7 +405,7 @@ OMC와 같은 방식으로, 각 업스트림에서 설치하고 이 저장소에
 
 | 이름 | 용도 | 설치 ID | 주의점 |
 |---|---|---|---|
-| [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) | 세션 간 영구 메모리, to-do/작업 상태(`work_state_write`/`read`, `save_memory`) | `claude-mem@thedotmack` | 모든 세션 hooks + 로컬 worker, 데이터 `~/.claude-mem`. Windows는 `npx claude-mem install` 후 터미널/IDE 재시작, PATH 오류 시 `npx claude-mem doctor`. 익명 텔레메트리 기본 ON(`npx claude-mem telemetry disable`), 클라우드 동기화는 opt-in(`CLAUDE_MEM_ONLINE_OPTIN=false`), observer가 OpenRouter/Gemini면 활동 내용이 해당 업체로 전송 |
+| [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) | 세션 간 영구 메모리, to-do/작업 상태(`work_state_write`/`read`, `save_memory`) | `claude-mem@thedotmack` | 모든 세션 hooks + 로컬 worker, 데이터 `~/.claude-mem`. Windows는 `npx claude-mem install` 후 터미널/IDE 재시작, PATH 오류 시 `npx claude-mem doctor`. 익명 텔레메트리 기본 ON(정보 안내만), 클라우드 동기화는 opt-in(`CLAUDE_MEM_ONLINE_OPTIN=false`), observer가 OpenRouter/Gemini면 활동 내용이 해당 업체로 전송 |
 | [superpowers](https://github.com/obra/superpowers) (MIT) | TDD·systematic-debugging·verification-before-completion 등 프로세스 스킬 | `superpowers@superpowers-dev` (권장: 스킬 복사) | 플러그인형은 SessionStart hook으로 `using-superpowers`를 주입해 OMC 루프 권한과 충돌 → `using-superpowers`를 뺀 `skills/*`만 `~/.claude/skills/`에 복사. brainstorming/writing-plans/executing-plans/subagent-driven-development보다 OMC `plan`/`deep-interview`/`execute`가 우선 |
 | [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT) | 디자인 토큰·팔레트·폰트·스타일 검색 (스킬 7종, 로컬 Python 3 검색) | `ui-ux-pro-max@ui-ux-pro-max-skill` | `frontend-design`·OMC `designer`와 겹침. 운영자/제어 화면은 `robot-hmi-design` 우선 |
 | [anatomy](https://github.com/wheresryan22/anatomy) (MIT) | 아이소메트릭 SVG 설명 그림 | — (`npx skills add wheresryan22/anatomy -g -a claude-code` 또는 `~/.claude/skills/anatomy`에 clone) | Node 20.10+, Chrome. `scripts/publish.mjs`는 공개 갤러리에 GitHub 사용자명·프롬프트·모델·시간/토큰(세션 로그에서 읽음)을 올림 → 사용자 명시 승인 시에만, `--no-session`으로 로그 읽기 방지 |
