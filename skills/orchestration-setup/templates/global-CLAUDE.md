@@ -1,4 +1,4 @@
-<!-- miles-orchestration:start v2.4.0 -->
+<!-- miles-orchestration:start v2.4.1 -->
 ## miles-dev-skills overlay (on top of oh-my-claudecode)
 
 The main session (default model: the `fable` alias, which resolves to the current Fable release) orchestrates. Use OMC workflows and agents, choosing them per `miles-dev-skills:agent-orchestration`:
