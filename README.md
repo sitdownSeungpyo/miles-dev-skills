@@ -337,6 +337,27 @@ Remotion 본체는 자체 라이선스입니다. 개인·직원 3명 이하 영�
 
 규칙 전체는 `skills/agent-orchestration/SKILL.md`에 있습니다. OMC 설명은 [OMC README](https://github.com/Yeachan-Heo/oh-my-claudecode)를 참고하세요.
 
+### 중복 에이전트 사용 규칙
+
+여러 플러그인이 같은 역할의 에이전트를 제공합니다. 기본은 OMC 에이전트이고, 다른 것은 해당 워크플로 안에서나 특화 점검이 필요할 때만 씁니다. 모든 호출에 `model`을 명시합니다.
+
+| 역할 | 기본(먼저 사용) | 다른 후보 | 언제 다른 후보를 쓰나 |
+|---|---|---|---|
+| 코드 리뷰 | `oh-my-claudecode:code-reviewer` (Opus) | `pr-review-toolkit:code-reviewer`, `feature-dev:code-reviewer` | PR 리뷰를 `/pr-review-toolkit:review-pr`로 돌릴 때 / `/feature-dev:feature-dev` 워크플로 안에서만 |
+| PR 특화 점검 | — | `pr-review-toolkit:silent-failure-hunter`(에러 처리·삼킨 예외), `pr-test-analyzer`(테스트 커버리지), `type-design-analyzer`(타입 설계), `comment-analyzer`(주석 정확성) | 기본 리뷰에 더해 해당 관점이 필요할 때 추가 |
+| 코드 단순화 | `oh-my-claudecode:code-simplifier` | `pr-review-toolkit:code-simplifier`, `code-simplifier:code-simplifier`, `/simplify` | 해당 플러그인 워크플로 안에서만 |
+| 코드 탐색 | `oh-my-claudecode:explore` (Haiku) | 기본 `Explore`, `feature-dev:code-explorer`, `claude-security:explore` | `Explore`는 OMC 없을 때 fallback / `code-explorer`는 feature-dev 안 / `claude-security:explore`는 보안 스캔 내부 전용(직접 호출 안 함) |
+| 아키텍처 | `oh-my-claudecode:architect` (Opus, 읽기 전용) | `feature-dev:code-architect`, `code-modernization:architecture-critic` | feature-dev 안 / 레거시 현대화 작업에서만 |
+| 계획 | `oh-my-claudecode:planner` (`/oh-my-claudecode:plan`, `ralplan`) | 기본 `Plan` | OMC 없을 때 fallback |
+| 테스트 | `oh-my-claudecode:test-engineer` | `code-modernization:test-engineer` | 레거시 동작 고정(characterization) 테스트를 modernize 워크플로에서 쓸 때 |
+| 보안 | `oh-my-claudecode:security-reviewer` (변경분 리뷰) | `/claude-security` 스캔, `code-modernization:security-auditor` | 저장소 전체 보안 스캔이 필요할 때 / modernize 워크플로 안 |
+| 하드웨어 안전 | `miles-dev-skills:hw-safety-reviewer` (Opus) | 없음 (대체 불가) | 펌웨어·드라이버·ISR·버스·E-stop·OTA 변경엔 항상 필수, 일반 리뷰와 별개로 실행 |
+| 범용 작업 | — | `general-purpose` | OMC가 설치된 상태에선 사용 안 함(메인 모델 상속). OMC 없을 때만 `model` 명시해서 사용 |
+
+- 같은 역할에 두 개를 동시에 돌리지 않습니다(예: 리뷰어 2종 동시 실행 X). 독립 2차 의견이 필요하면 다른 모델 티어로 한 번 더 요청합니다.
+- `claude-security:*` 내부 에이전트(스캔·패치용)는 `/claude-security`가 알아서 부르므로 직접 호출하지 않습니다.
+- 규칙 원문은 `skills/agent-orchestration/SKILL.md` §2에 있습니다(기본 라우팅).
+
 ### 모니터 GUI
 
 Claude에게 **"모니터 띄워줘"**라고 하거나 직접 실행하세요 (Python 3 표준 라이브러리만 사용):
