@@ -1,6 +1,6 @@
 ---
 name: platformio-arduino
-description: PlatformIO and Arduino-framework rapid prototyping — platformio.ini configuration, multi-environment builds, library management, non-blocking patterns for AVR/ESP32/RP2040/STM32. Use when the project contains platformio.ini, .ino files, or the user mentions Arduino or PlatformIO.
+description: PlatformIO and Arduino-framework rapid prototyping — platformio.ini configuration, multi-environment builds, library management, non-blocking patterns for AVR/ESP32/RP2040/STM32. Use when the project contains platformio.ini, .ino files, or the user mentions Arduino or PlatformIO, including ESP32 Arduino sketches and Arduino OTA (ArduinoOTA / HTTP update). Load before writing or delegating such code (including before briefing an executor).
 ---
 
 # PlatformIO / Arduino Prototyping

@@ -1,6 +1,6 @@
 ---
 name: robot-hmi-design
-description: Design rules for robot and machine operator UIs (HMI) — E-stop and safety controls, robot mode and alarm display, live-data staleness, teleop feedback, gloved/outdoor/tablet use. Use when designing or reviewing an operator UI, robot operator/control dashboard, teleop console, HMI screen, teach/tablet pendant, or E-stop UI, in any stack (web, Flutter, native). For framework code use web-frontend / flutter-app; this skill covers what the operator sees and touches.
+description: Design rules for robot and machine operator UIs (HMI) — E-stop and safety controls, robot mode and alarm display, live-data staleness, teleop feedback, gloved/outdoor/tablet use. Use when designing or reviewing an operator UI, robot operator/control dashboard, teleop console, HMI screen, teach/tablet pendant, or E-stop UI, in any stack (web, Flutter, native). For framework code use web-frontend / flutter-app; this skill covers what the operator sees and touches. Load before designing, reviewing, or delegating such UI (including before briefing an executor).
 ---
 
 # Robot HMI Design

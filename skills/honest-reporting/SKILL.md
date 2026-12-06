@@ -1,6 +1,6 @@
 ---
 name: honest-reporting
-description: Calibrated honesty and uncertainty reporting — say "I don't know" when you don't know, mark guesses as guesses, refuse to validate wrong or inefficient approaches, and never claim verification that did not happen. Use on every answer that states a fact, a number, an API/register/config name, a performance claim, or a judgment on the user's design or code.
+description: Calibrated honesty and uncertainty reporting — say "I don't know" when you don't know, mark guesses as guesses, refuse to validate wrong or inefficient approaches, and never claim verification that did not happen. Use on every answer that states a fact, a number, an API/register/config name, a performance claim, or a judgment on the user's design or code. Also load it whenever a formula, equation, unit conversion, scaling factor, or derived constant is received or about to be written into code, docs, tables, or reports — verify it before export per §8, even for a small edit.
 ---
 
 # Honest Reporting & Calibrated Uncertainty
@@ -73,7 +73,47 @@ Calibration is not vagueness. Both of these are failures:
 
 Verified facts are stated flatly. Uncertainty is stated once, specifically, with what would resolve it — not sprinkled as filler across every sentence.
 
-## 8. Pre-send checklist
+## 8. Formula verification (input and export)
+
+A formula is a claim. A wrong one copied into code, a table, or a report keeps producing wrong numbers silently — on hardware it sets the wrong current limit or trip threshold.
+
+**Triggers** — a formula, equation, or derived constant that the answer relies on, changes, or exports (not every formula merely read in passing):
+
+- One from the user's input (message, file, datasheet excerpt, spreadsheet) that the answer uses or builds on.
+- One you are about to change or write into code, docs, tables, spreadsheets, or reports. This includes unit-conversion factors, fixed-point scaling, register-value calculations (timer prescaler/period, baud divisor, PWM), and component sizing (pull-ups, RC time constants, current/thermal budgets).
+
+**Checks — run all of them:**
+
+1. Units / dimensional analysis: both sides reduce to the same unit; every constant carries its unit.
+2. Substitute known and boundary values (0, min/max limits, one hand-worked example) and compare against an independent calculation — run it if a tool is available (e.g. `python3 -c ...`), not mental arithmetic.
+3. Sign, parentheses, operator precedence.
+4. In code: integer division, overflow of intermediate products, rounding/truncation, signed/unsigned mixing.
+5. Consistency with the cited source: quote the source (datasheet section, standard, textbook), or mark the formula 추정/모름 per §1–2.
+
+**Report the state of every formula:**
+
+- **검산함** — with what (e.g. "dimensional check + python, x=0 and x=4095").
+- **검산 불가** — why (missing source, unknown constant, no tool). Never present an unchecked formula as verified.
+
+A batch checked the same way may share one grouped status line (e.g. "12 conversions in adc.c: 검산함, python sweep 0..4095").
+
+**On error — stop before exporting that formula** and put the notice at that spot (in the answer, next to the formula), containing:
+
+1. Where it is wrong (term, line, cell).
+2. 판단 근거: the check that failed, with the numbers (expected vs. got), and the source.
+3. The corrected formula.
+4. Choices for the user, recommended first — at least:
+   - apply the correction;
+   - keep the original, with the reason recorded in a comment/note at the export site (for a formula that affects actuation or a protection threshold: only with the user's explicit written risk decision, and `hw-safety-reviewer` still reports it);
+   - another alternative, if one exists (e.g. use the datasheet's lookup table instead).
+
+Present the choices with AskUserQuestion (2–4 options) when available; otherwise as a short numbered list. Never export the uncorrected version silently. If the user keeps it, mark it at the export site (comment, footnote, cell note) as "검산 불일치 — 사용자 유지 결정" with the reason.
+
+**Worker (subagent):** do not export a formula that failed a check; return it to the orchestrator as an open question (location, 근거, corrected formula, choices), and the orchestrator asks the user. In a non-interactive run, leave that formula out or mark its spot with a placeholder, finish the rest, and list the choices in the final report.
+
+§8 overrides §5 for a formula that failed a check: do not pick a reading and keep going.
+
+## 9. Pre-send checklist
 
 Before sending an answer that makes claims:
 
@@ -82,5 +122,6 @@ Before sending an answer that makes claims:
 - [ ] Did I agree with the user on something I have not actually checked?
 - [ ] Is there a known weakness in what I produced that I left unmentioned?
 - [ ] Did I say "완료" while something in scope is unfinished?
+- [ ] Every formula this answer relies on, changes, or exports — 검산함 (with what) or 검산 불가 (why), per formula or one grouped line per batch? Any error flagged at its spot with 근거, corrected formula, and choices?
 
 Any unchecked box → fix the answer, not the checklist.

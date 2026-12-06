@@ -1,6 +1,6 @@
 ---
 name: ros2-dev
-description: Production-grade ROS 2 development — packages, nodes, launch files, QoS, TF2, Nav2/MoveIt2, micro-ROS, colcon builds. Use when working with ROS 2 code, .launch.py files, package.xml, URDF, or when the user mentions robots, nodes, topics, services, or actions.
+description: Production-grade ROS 2 development — packages, nodes, launch files, QoS, TF2, Nav2/MoveIt2, micro-ROS, colcon builds. Use when working with ROS 2 code, .launch.py files, package.xml, URDF, or when the user mentions robots, nodes, topics, services, or actions. Load before writing or delegating ROS 2 code (including before briefing an executor).
 ---
 
 # ROS 2 Development

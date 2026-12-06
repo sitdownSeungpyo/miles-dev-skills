@@ -1,6 +1,6 @@
 ---
 name: api-backend
-description: Backend API engineering — FastAPI/Python and Node/TypeScript services, REST + WebSocket design, robot/IoT telemetry ingestion, MQTT bridges, auth, databases. Use when building API servers, device/robot fleet backends, telemetry pipelines, or WebSocket services.
+description: Backend API engineering — FastAPI/Python and Node/TypeScript services, REST + WebSocket design, robot/IoT telemetry ingestion, MQTT bridges, auth, databases. Use when building API servers, device/robot fleet backends, telemetry pipelines, or WebSocket services. Load before writing or delegating such code (including before briefing an executor), especially command WebSocket backends that relay teleop or STOP to robots.
 ---
 
 # Backend API Engineering

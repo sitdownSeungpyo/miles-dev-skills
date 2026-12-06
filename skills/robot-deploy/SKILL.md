@@ -1,6 +1,6 @@
 ---
 name: robot-deploy
-description: Deployment and CI/CD for robots and embedded fleets — Docker for ROS 2, cross-compilation, OTA firmware updates, systemd services, GitHub Actions pipelines for firmware and robot software. Use when containerizing robot software, setting up CI for firmware/ROS packages, or planning OTA/fleet updates.
+description: Deployment and CI/CD for robots and embedded fleets — Docker for ROS 2, cross-compilation, OTA firmware updates, systemd services, GitHub Actions pipelines for firmware and robot software. Use when containerizing robot software, setting up CI for firmware/ROS packages, or planning OTA/fleet updates. Load before writing or delegating OTA, deploy, or CI code (including before briefing an executor).
 ---
 
 # Robot & Embedded Deployment

@@ -19,18 +19,18 @@ Recounted from the fragment Rule audit tables (one row per table row, graded by 
 
 | file | rows | T1 | T2 | 유료-only | 경험칙-only | T4 rename | N/A (process) | rows with any 유료 tag | rows with any 경험칙 part |
 |---|---|---|---|---|---|---|---|---|---|
-| `agents/hw-safety-reviewer.md` | 38 | 13 | 5 | 5 | 14 | 0 | 1 | 5 | 21 |
+| `agents/hw-safety-reviewer.md` | 39 | 13 | 5 | 5 | 15 | 0 | 1 | 5 | 22 |
 | `skills/robot-hmi-design/SKILL.md` | 44 | 14 | 0 | 5 | 24 | 0 | 1 | 8 | 29 |
 | `skills/embedded-firmware/SKILL.md` | 44 | 3 | 22 | 5 | 12 | 2 | 0 | 6 | 29 |
 | `skills/platformio-arduino/SKILL.md` | 12 | 0 | 6 | 0 | 6 | 0 | 0 | 0 | 7 |
 | `skills/robot-deploy/SKILL.md` | 9 | 0 | 1 | 0 | 8 | 0 | 0 | 0 | 8 |
 | `skills/hw-debug/SKILL.md` | 28 | 5 | 11 | 0 | 11 | 1 | 0 | 3 | 16 |
-| `skills/kicad-pcb/SKILL.md` | 31 | 5 | 16 | 2 | 8 | 0 | 0 | 6 | 14 |
-| **total** | **206** | **40** | **61** | **17** | **83** | **3** | **2** | 28 | 124 |
+| `skills/kicad-pcb/SKILL.md` | 32 | 5 | 16 | 2 | 9 | 0 | 0 | 6 | 15 |
+| **total** | **208** | **40** | **61** | **17** | **85** | **3** | **2** | 28 | 126 |
 
 Count agreement with fragments:
 - Fragment B states "63 rules tagged - T1 3 · T2 29 · 경험칙-only 31 · T3 0 · rules carrying a 유료 표준 tag 6". Recount of B's three files: 65 table rows = 63 rules + 2 T4 rename rows; T1 3, T2 22+6+1 = 29, 경험칙-only 12+6+8 = 26 plus 5 rows that also carry a paid tag = 31, paid-tag rows 6. **No disagreement.**
-- Fragments A and C state no counts; the table above is the only count for them. Unit A rows: HW 38 (including 1 process row, HW:33), HMI 44 (including the checklist row, HMI:104). The "N/A" column holds those untagged process rows.
+- Fragments A and C state no counts; the table above is the only count for them. Unit A rows: HW 39 (including 1 process row, HW:33, and the 7차 row HW:35), HMI 44 (including the checklist row, HMI:104). The "N/A" column holds those untagged process rows.
 - Rows with sub-rows such as HW:29a-g and HW:31a-j count one row per sub-row as the fragment tables list them.
 
 
@@ -66,7 +66,7 @@ Grade column lists the strongest tag; rows with sub-claims carry several tags in
 | HW:30c | SMBus reads PEC-checked, timed out, stale = invalid | T1 (+경험칙) | SBS-SBDAT110 §6 p.45 (def. p.2) | "Packet Error Checking (PEC) mechanisms are available using the SMBus V1.1 Specification. These optional error checking features…" Timeout/stale → 경험칙. |
 | HW:30d | charger clamps battery request to own limits | T1 | SBS-SBC110 §5.1.1 p.10 | The charger must "supply the programmatic maximum current if the request is greater than its programmatic maximum". The same applies to voltage (§5.1.2). |
 | HW:30e | power stage survives BMS FET open under load | 경험칙 | — | |
-| HW:31a | wireless E-stop stop time from stopping distance; flag multi-second | 경험칙 + 유료 | ISO 13855 | |
+| HW:31a | wireless E-stop link-loss timeout ≤ (allowed travel − braking distance at v_max)/v_max − latency; flag multi-second | 경험칙 + 유료 | ISO 13855 | |
 | HW:31b | stop not disable-able in any armable build | T1 | EU-2006/42/EC Annex I §1.2.4.3 | "The emergency stop function must be available and operational at all times, regardless of the operating mode." |
 | HW:31c | radio timeout → latched stop, no mode change | T1 | EU-2006/42/EC Annex I §1.2.1, §3.3.3 | §3.3.3: remote-controlled machinery must stop "automatically and immediately". Triggers include no validation signal within a specified time and loss of control. The latching part comes from §1.2.4.3. |
 | HW:31d | link re-acquire never clears stop; deliberate reset | T1 | EU-2006/42/EC Annex I §1.2.4.3 | "that command must be sustained by engagement of the emergency stop device until that engagement is specifically overridden." |
@@ -82,6 +82,7 @@ Grade column lists the strongest tag; rows with sub-claims carry several tags in
 | HW:32d | robot-side watchdog fed by valid commands, clamps speed | T1 | EU-2006/42/EC Annex I §1.2.1, §3.3.3 | Same as HW:31c. Speed clamp: OSHA-OTM-IV-4 gives 250 mm/s for teach mode only, so it is not cited as general support. |
 | HW:32e | reconnect never resumes motion | T1 | EU-2006/42/EC Annex I §1.2.1, §1.2.6 | "the machinery must not start unexpectedly" |
 | HW:33 | schematic E-stop/power-path changes in scope | N/A | — | Scope/process rule, untagged. The "Rules:" block (read-only, report format) is also process-only and untagged. |
+| HW:35 | item 16: formulas/constants re-computed independently; wrong actuation/protection formula → verdict ≥ FIX BEFORE ON-TARGET TEST, BLOCK if it raises/disables a protection threshold or widens an actuation limit | 경험칙 | — | added 5차, verdict wording 7차 |
 | HMI:12 | standards list = pointers only | 유료 | ISA-101, ISA-18.2, ISO 13850, IEC 60204-1, ISO 10218 | |
 | HMI:16 | on-screen stop ≠ E-stop; UI never only way to stop | T1 + 유료 | EU-2006/42/EC Annex I §1.2.4.3 | "Machinery must be fitted with one or more emergency stop devices to enable actual or impending danger to be averted." |
 | HMI:17 | STOP always visible, never disabled | 경험칙 | — | This is an analogy to EU §1.2.4.3 "available … at all times" (which applies to E-stop devices) and §1.2.2 "clearly visible and identifiable". Not cited as direct support. |
@@ -207,7 +208,7 @@ Skipped as out of scope (pure Docker/systemd/ROS CI/toolchain advice, no hardwar
 
 Scope: `skills/hw-debug/SKILL.md`, `skills/kicad-pcb/SKILL.md`. Line numbers are post-edit.
 Grade column = highest tier present on the line; secondary tags listed in the source column.
-Not tagged (policy/tooling, not hardware rules): hw-debug L23 (Windows port tools), L43 (CAN tools); kicad-pcb L32 waiver policy, L35 git/out-dir policy, KiCAD MCP section (L84–94), "Never from Claude" (L96–99), hw-safety-reviewer routing (L82).
+Not tagged (policy/tooling, not hardware rules): hw-debug L23 (Windows port tools), L43 (CAN tools); kicad-pcb L31 waiver policy, L23/L27 git/out-dir policy, KiCAD MCP section (L90–100), "Never from Claude" (L101–104), hw-safety-reviewer routing (L88).
 
 | file:line | rule (short) | grade | source ID + section | evidence quote / note |
 |---|---|---|---|---|
@@ -248,28 +249,29 @@ Not tagged (policy/tooling, not hardware rules): hw-debug L23 (Windows port tool
 | kicad-pcb:37 | footprint/pinout/ratings vs datasheet | T2 (placeholder) | 부품별 데이터시트 | |
 | kicad-pcb:42 | gerbers/drill/pos commands | T1 | KiCad-CLI-9.0 §PCB Gerber export (one layer per file), §PCB drill file export, §PCB position file export | drill: "Options are excellon (default) or gerber."; pos: `--side` "front, back, or both (default)", `--format` "ascii (default), csv", `--units` "in (default) or mm" |
 | kicad-pcb:43 | inspect gerbers in viewer | 경험칙 | — | |
-| kicad-pcb:50 | reverse-polarity protection, loss | T2 | TI-SLVA139 p.1; 부품별 데이터시트 | "The simplest protection against reverse battery protection is a diode in series with the battery"; forward-drop disadvantage on same page |
-| kicad-pcb:51 | fuse/limit; inrush; pre-charge | T2 (+경험칙) | TI-SLVA670 §1 | "Inrush current can also be generated when a capacitive load is switched onto a power rail" ; pre-charge mandate = 경험칙 |
-| kicad-pcb:52 | decoupling at pins, short returns | T2 | TI-SLVA959 §1.2, §5.1, §5.3 | §5.3.1 "placing capacitors as close as possible to the power input pins of the device and ground pins" — see 불일치 의심 #1 (bulk) |
-| kicad-pcb:53 | regen hardware sink | T2 (조항 미확인) + 경험칙 | TI-SSZTCH8 | "A TVS clamping method or other dynamic braking method can be a good way to reduce VM pumping." BMS CHG-FET scenario = 경험칙 |
-| kicad-pcb:56 | high di/dt loop small | T2 (+경험칙) | TI-SLVA959 §6.3.2 | "minimizing the overall loop inductance of the high current path is critical"; "adjacent layers" not in source → 경험칙 |
-| kicad-pcb:57 | Kelvin, paired sense traces, away from switch nodes | T2 | TI-SLVA959 §7.6, §7.7, §7.9 | "Use Kelvin connections"; "Routing of the sense signals must be done using a differential pair."; "do not route noise-sensitive traces parallel to noisy (switching) signals" |
-| kicad-pcb:58 | gate loop short/paired, bootstrap close, gate R | T2 | TI-SLUA618 §3.1; TI-SLVA959 §5.2 | SLUA618: "parasitic inductance due to the loop formed by the gate drive and ground return traces"; SLVA959: "Place these capacitors as close to the motor drive device as possible." |
-| kicad-pcb:59 | EN/PWM pulled to off | 경험칙 | — | |
-| kicad-pcb:60 | switch node copper; thermal path | T2 | TI-SLVA959 §2, §6.3.1; 부품별 데이터시트 | §6.3.1 "The switch node is the most critical signal to be routed in the half-bridge configuration" |
-| kicad-pcb:61 | NTC near hot parts | 경험칙 | — | |
-| kicad-pcb:64 | BMS sense lines per datasheet | T2 (placeholder) + 경험칙 | 부품별 데이터시트 | |
-| kicad-pcb:65 | FET orientation / body diode | 경험칙 | — | |
-| kicad-pcb:68 | termination only at bus ends; switchable | T2 (+유료) | TI-SLOA101 §5; TI-SLLA272 §6 | see 불일치 의심 #2 |
-| kicad-pcb:69 | ESD/TVS at connector, short ground | T2 (+유료) | TI-SLVA680 §2.1, §2.4 | "Place the TVS as near to the connector as design rules allow"; (§2.1 bullet list); §2.4: "with one VIA immediately adjacent to the ground pin of the TVS" |
-| kicad-pcb:70 | transceiver decoupling, fail-safe, isolation creepage | T2 (+유료) | TI-SLLA272 §7, §11; 부품별 데이터시트 | §11 isolators "prevent current flow between remote system grounds"; creepage value per isolator datasheet |
-| kicad-pcb:73 | keyed/locking connectors | 경험칙 | — | |
-| kicad-pcb:74 | connector current per pin | T2 (placeholder) | 부품별 데이터시트 | |
-| kicad-pcb:75 | test points | 경험칙 | — | |
-| kicad-pcb:78 | E-stop in hardware | 유료 + 경험칙 | ISO 13850 / IEC 60204-1 / ISO 13849-1 미열람 | no free official source opened |
-| kicad-pcb:79 | E-stop NC loop | 유료 + 경험칙 | ISO 13850 / IEC 60947-5-5 미열람 | |
-| kicad-pcb:80 | assertion delay bounded | 경험칙 | — | |
-| kicad-pcb:81 | safety signals not shared / mis-mate | 경험칙 | — | |
+| kicad-pcb:52 | reverse-polarity protection, loss | T2 | TI-SLVA139 p.1; 부품별 데이터시트 | "The simplest protection against reverse battery protection is a diode in series with the battery"; forward-drop disadvantage on same page |
+| kicad-pcb:53 | fuse/limit; inrush; pre-charge | T2 (+경험칙) | TI-SLVA670 §1 | "Inrush current can also be generated when a capacitive load is switched onto a power rail" ; pre-charge mandate = 경험칙 |
+| kicad-pcb:54-56 | decoupling at pins, short returns | T2 | TI-SLVA959 §1.2, §5.1, §5.3 | §5.3.1 "placing capacitors as close as possible to the power input pins of the device and ground pins" — see 불일치 의심 #1 (bulk) |
+| kicad-pcb:57 | regen hardware sink | T2 (조항 미확인) + 경험칙 | TI-SSZTCH8 | "A TVS clamping method or other dynamic braking method can be a good way to reduce VM pumping." BMS CHG-FET scenario = 경험칙 |
+| kicad-pcb:60 | high di/dt loop small | T2 (+경험칙) | TI-SLVA959 §6.3.2 | "minimizing the overall loop inductance of the high current path is critical"; "adjacent layers" not in source → 경험칙 |
+| kicad-pcb:61 | Kelvin, paired sense traces, away from switch nodes | T2 | TI-SLVA959 §7.6, §7.7, §7.9 | "Use Kelvin connections"; "Routing of the sense signals must be done using a differential pair."; "do not route noise-sensitive traces parallel to noisy (switching) signals" |
+| kicad-pcb:62 | gate loop short/paired, bootstrap close, gate R | T2 | TI-SLUA618 §3.1; TI-SLVA959 §5.2 | SLUA618: "parasitic inductance due to the loop formed by the gate drive and ground return traces"; SLVA959: "Place these capacitors as close to the motor drive device as possible." |
+| kicad-pcb:63 | EN/PWM pulled to off | 경험칙 | — | |
+| kicad-pcb:64 | switch node copper; thermal path | T2 | TI-SLVA959 §2, §6.3.1; 부품별 데이터시트 | §6.3.1 "The switch node is the most critical signal to be routed in the half-bridge configuration" |
+| kicad-pcb:65 | NTC near hot parts | 경험칙 | — | |
+| kicad-pcb:68 | BMS sense lines per datasheet | T2 (placeholder) + 경험칙 | 부품별 데이터시트 | |
+| kicad-pcb:69 | FET orientation / body diode | 경험칙 | — | |
+| kicad-pcb:72-73 | termination only at bus ends; switchable | T2 (+유료) | TI-SLOA101 §5; TI-SLLA272 §6 | see 불일치 의심 #2 |
+| kicad-pcb:74 | ESD/TVS at connector, short ground | T2 (+유료) | TI-SLVA680 §2.1, §2.4 | "Place the TVS as near to the connector as design rules allow"; (§2.1 bullet list); §2.4: "with one VIA immediately adjacent to the ground pin of the TVS" |
+| kicad-pcb:75 | transceiver decoupling, fail-safe, isolation creepage | T2 (+유료) | TI-SLLA272 §7, §11; 부품별 데이터시트 | §11 isolators "prevent current flow between remote system grounds"; creepage value per isolator datasheet |
+| kicad-pcb:78 | keyed/locking connectors | 경험칙 | — | |
+| kicad-pcb:79 | connector current per pin | T2 (placeholder) | 부품별 데이터시트 | |
+| kicad-pcb:81 | test points | 경험칙 | — | |
+| kicad-pcb:84 | E-stop in hardware | 유료 + 경험칙 | ISO 13850 / IEC 60204-1 / ISO 13849-1 미열람 | no free official source opened |
+| kicad-pcb:85 | E-stop NC loop | 유료 + 경험칙 | ISO 13850 / IEC 60947-5-5 미열람 | |
+| kicad-pcb:86 | assertion delay bounded | 경험칙 | — | |
+| kicad-pcb:87 | safety signals not shared / mis-mate | 경험칙 | — | |
+| kicad-pcb:49 | checklist names every "Power path & protection" / "E-stop / safety circuit" item; generic wording never replaces an item name | 경험칙 | — | added 4차, wording 7차 |
 
 ## 의미 변경 (meaning changes, all)
 
@@ -410,3 +412,46 @@ Sources reopened in this pass (PDFs text-extracted locally, HTML/source fetched 
 ## 3차 수정 (final hw-safety review)
 
 - I1 보강: `agents/hw-safety-reviewer.md` item 11, `skills/embedded-firmware/SKILL.md` over-current rule — arm 시 nFAULT 레벨(high)과 드라이버 fault 레지스터를 확인하고 아니면 arm 거부. edge-only 래치는 부팅 시점/인터럽트 활성화 전 이미 active인 fault를 놓침. [경험칙, 출처 미확보]
+
+## 4차 수정 (domain skill load before delegation; released in v2.5.2)
+
+Why: behaviour tests in headless `claude -p` sessions showed that for code-writing requests (ESP32 Arduino OTA, STM32 DRV8353 over-current) the main session loaded no domain skill and briefed `executor` directly; the OTA brief carried no rollback requirement, so the executor wrote ArduinoOTA without `CONFIG_APP_ROLLBACK_ENABLE` / `verifyOta()` (caught only by hw-safety-reviewer). In an advisory KiCad checklist the model dropped "E-stop NC loop" and named pre-charge only as "inrush".
+
+- `skills/agent-orchestration/SKILL.md` §3: main session loads the matching miles skill with the Skill tool before any device-facing brief, names it, copies its applicable mandatory rules into Constraints; "the executor knows it" is not a reason to skip. §4 template Constraints line updated.
+- `skills/orchestration-setup/templates/global-CLAUDE.md`: same rule as one always-in-context bullet; marker v2.5.1.
+- Descriptions of `embedded-firmware`, `platformio-arduino` (ESP32 Arduino / Arduino OTA as explicit trigger), `robot-deploy`, `ros2-dev`, `flutter-app`, `robot-hmi-design`, `kicad-pcb`: trigger also before writing/designing/reviewing or delegating. Rule bodies unchanged.
+- `skills/kicad-pcb/SKILL.md`: checklist/review output lists every applicable Power path and E-stop item by name (NC loop, pre-charge), no generic merging. [경험칙, 출처 미확보]
+- Version 2.5.0 → 2.5.1 (`plugin.json`, `marketplace.json` ×2, template marker); 2.5.1 was a working version, released as 2.5.2 (see 7차).
+
+## 5차 수정 (formula verification; released in v2.5.2)
+
+Why: user requirement — formulas in input or exported into code/docs/tables/spreadsheets/reports must be checked, and an error must reach the user at that spot with the basis, the corrected formula, and choices, never exported silently.
+
+- `skills/honest-reporting/SKILL.md`: new §8 "Formula verification (input and export)" — triggers, five checks (units, boundary/hand-worked values vs. independent calculation, sign/precedence, integer/overflow/rounding, source), 검산함/검산 불가 state per formula, error notice (location, 판단 근거, corrected formula, choices via AskUserQuestion); pre-send checklist renumbered to §9 with one new box.
+- `CLAUDE.md` §0: one bullet summarizing the rule, pointer to honest-reporting §8.
+- `agents/hw-safety-reviewer.md`: checklist item 16 — independent re-computation of formulas/constants in device-facing diffs; wrong formula affecting actuation or protection thresholds ≥ High. [경험칙, 출처 미확보]
+- `skills/agent-orchestration/SKILL.md` §5: one line pointing to honest-reporting §8. Overlay template unchanged; version stays 2.5.1.
+
+## 6차 수정 (formula/threshold trigger strengthening; released in v2.5.2)
+
+Why: headless `claude -p` behaviour tests (Sonnet, plugin v2.5.1, scratch cwd so the repo `CLAUDE.md` was not in context) never loaded honest-reporting §8.
+- S7: `notes.md` had wrong I2C pull-up formulas (Rp(min)=VDD/IOL without VOL; Rp(max)=tr/Cb without 0.8473). The session noticed the mismatch with UM10204 but exported the wrong formulas as design values into `design.md`, gave the correct ones only as a reference table, offered no choices, loaded no skill.
+- S8: `current.c` ADC→current conversion had a unit error (comment mA, result A). The session noticed it but built `is_overcurrent()` on the wrong function, left the formula unfixed, offered no AskUserQuestion choices, loaded no `embedded-firmware`, and ran no hw-safety-reviewer on a protection-threshold change.
+
+Changes:
+- `skills/honest-reporting/SKILL.md` description: load whenever a formula, equation, unit conversion, scaling factor, or derived constant is received or about to be written into code/docs/tables/reports (verify before export, §8).
+- `skills/orchestration-setup/templates/global-CLAUDE.md` (always in context): new "Formula check before export" bullet (stop before writing, tell the user at that spot with basis, corrected formula, AskUserQuestion choices; never export the wrong one); Hardware overlay bullet now states that the hw-safety-reviewer gate and domain-skill load cover small direct main-session edits too. Marker stays v2.5.1.
+- `skills/embedded-firmware/SKILL.md` description: triggers for ADC/current/voltage/temperature conversions and protection thresholds, even small edits.
+- `skills/agent-orchestration/SKILL.md` §3 Gate: covers small direct main-session edits.
+- Reruns done: S7 passed in both arms. S8 passed only with the updated overlay simulated (arm B); it failed with the old installed overlay (arm A).
+
+## 7차 수정 (review fixes, v2.5.2)
+
+- `agents/hw-safety-reviewer.md` item 13: stop-time rule made dimensionally correct — link-loss timeout ≤ (allowed travel − braking distance at v_max) / v_max − detection and processing latency. Tags kept.
+- `agents/hw-safety-reviewer.md` item 16: "at least High" → verdict at least FIX BEFORE ON-TARGET TEST; BLOCK if it raises or disables a protection threshold or widens an actuation limit.
+- `skills/agent-orchestration/SKILL.md` §3 Gate and domain-skill bullets, overlay template: the "small direct edits" clause reworded so it no longer reads as permission (if an edit is made outside a worker anyway — rule breach or explicit user request — the gate and domain-skill load still apply); threshold example dropped. Domain-skill load: every matching miles skill (e.g. Arduino OTA → `platformio-arduino` + `robot-deploy`), every rule from the sections that apply.
+- `skills/honest-reporting/SKILL.md` §8: trigger scope = formulas the answer relies on, changes, or exports; one grouped status line allowed for a batch checked the same way; keeping a wrong actuation/protection formula needs the user's explicit written risk decision and `hw-safety-reviewer` still reports it; a worker returns a failed formula to the orchestrator as an open question (non-interactive: leave it out or placeholder, finish the rest, list choices in the final report); §8 overrides §5 for a failed formula. §9 checklist and `CLAUDE.md` §0 aligned.
+- Overlay template formula bullet: target list code/docs/tables/spreadsheets/reports; "never export it silently or without the user's decision; a kept original is marked '검산 불일치 — 사용자 유지 결정' at the export site"; subagent clause.
+- `web-frontend`, `api-backend` descriptions: load before writing or delegating (including before briefing an executor), web teleop/STOP and command WebSocket backends. All SKILL.md frontmatters checked with ruby `YAML.safe_load`.
+- `skills/kicad-pcb/SKILL.md`: naming rule uses the exact headings and bans only generic wording used in place of item names. Unit C rule-table kicad-pcb line numbers re-verified by grep against the current file; rows added for kicad-pcb:49 and HW:35 (item 16); summary counts updated (+1 경험칙-only row each).
+- Version 2.5.1 (unreleased working version) → 2.5.2 (`plugin.json`, `marketplace.json` ×2, template marker).

@@ -65,10 +65,10 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 
 ## 3. Hardware overlay (OMC doesn't know these — always apply)
 
-- **Gate**: any diff touching firmware, drivers, ISRs, control loops, motor/actuator commands, CAN/UART/I2C/SPI protocol, OTA, E-stop paths, or UI STOP/deadman/teleop command paths must pass `miles-dev-skills:hw-safety-reviewer` before you report it done.
+- **Gate**: any diff touching firmware, drivers, ISRs, control loops, motor/actuator commands, CAN/UART/I2C/SPI protocol, OTA, E-stop paths, or UI STOP/deadman/teleop command paths must pass `miles-dev-skills:hw-safety-reviewer` before you report it done. If an edit is made outside a worker anyway (rule breach or explicit user request), the gate and the domain-skill load still apply.
 - **Workers never**: flash boards, send commands to live devices, run OTA, deploy to robots, upload to a PCB fab, order parts, publish to external galleries, push, or delete. Put this in every brief for `executor`/`team`/`autopilot`.
 - **Done ≠ compiled**: for firmware, `verify` can only prove host builds/tests. Report as "호스트 빌드·테스트 통과, 보드 미검증" until on-target checks run (CLAUDE.md §6).
-- **Domain skills in briefs**: tell workers which miles skill applies (`embedded-firmware`, `ros2-dev`, `hw-debug`, `platformio-arduino`, `api-backend`, `web-frontend`, `flutter-app`, `robot-hmi-design`, `kicad-pcb`, `robot-deploy`).
+- **Domain skills in briefs (load first, then copy rules)**: before writing any brief for device-facing work (firmware, drivers, Arduino/PlatformIO, OTA, ROS 2, teleop/STOP UI, PCB), the main session itself loads every matching miles skill with the Skill tool (`embedded-firmware`, `platformio-arduino`, `robot-deploy`, `ros2-dev`, `hw-debug`, `flutter-app`, `web-frontend`, `robot-hmi-design`, `kicad-pcb`, `api-backend`; e.g. Arduino OTA → `platformio-arduino` + `robot-deploy`). It names them in the brief and copies every rule from the sections that apply, verbatim or near-verbatim, into the brief's Constraints (e.g. OTA → rollback requirement). If an edit is made outside a worker anyway (rule breach or explicit user request), this load still applies. Skipping the load because "the executor knows it" is not allowed: workers only follow rules that are written in the brief.
 - **Commit format**: repo CLAUDE.md §7 wins over OMC/git-master defaults (Korean `[tag]` subject, no AI trailers).
 
 ## 3b. Companion skills (external, installed by `orchestration-setup` step 3b — use only if present)
@@ -95,7 +95,7 @@ Escalate a unit one tier (Haiku → Sonnet → Opus) after two failures; don't r
 Goal: <outcome, one sentence>
 Context: <what you know / ruled out>
 Scope: <files/dirs it may touch; what it must NOT touch>
-Constraints: <repo CLAUDE.md; miles skill to follow; no flash/device/deploy/fab upload/part order/external publish/push/commit>
+Constraints: <repo CLAUDE.md; miles skill loaded + its applicable rules copied from the loaded miles skill; no flash/device/deploy/fab upload/part order/external publish/push/commit>
 Done when: <tests/behavior that must hold>
 Return: <changed files + summary + verbatim command output + open questions>
 ```
@@ -108,6 +108,7 @@ Give reviewers code paths, not your hypothesis. Ask for verbatim output, not "te
 2. Check for fake completion: TODO stubs, `test.skip`/`.only`, unimplemented branches → blockers.
 3. Hardware-facing → `hw-safety-reviewer` result attached.
 4. Report what was verified vs. not, scoped ("보드 미검증").
+5. Formulas received or exported (code, docs, tables, reports) → checked per `honest-reporting` §8; errors go to the user with 근거, corrected formula, and choices before export.
 
 Monitoring: OMC HUD (status line) for the one-line summary; `miles-dev-skills:orchestration-monitor` for the detailed per-agent/model/token GUI. Offer it once when starting a run of 3+ agents.
 

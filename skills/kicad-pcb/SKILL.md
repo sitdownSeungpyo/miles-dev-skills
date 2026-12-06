@@ -1,6 +1,6 @@
 ---
 name: kicad-pcb
-description: Schematic and PCB design/review in KiCad for robot electronics — motor drivers, BMS, MCU boards, RS-485/CAN interfaces. Runs ERC/DRC with kicad-cli, checks BOM, footprints and symbol-footprint pinout, reviews power path, gate-driver and current-sense layout, and prepares gerber/drill/position fab outputs. Use when working with .kicad_sch/.kicad_pcb/.kicad_pro files or asked to design, review or export a schematic or PCB. Not for bench debugging of an already-built board (use hw-debug).
+description: Schematic and PCB design/review in KiCad for robot electronics — motor drivers, BMS, MCU boards, RS-485/CAN interfaces. Runs ERC/DRC with kicad-cli, checks BOM, footprints and symbol-footprint pinout, reviews power path, gate-driver and current-sense layout, and prepares gerber/drill/position fab outputs. Use when working with .kicad_sch/.kicad_pcb/.kicad_pro files or asked to design, review or export a schematic or PCB. Not for bench debugging of an already-built board (use hw-debug). Load before designing, reviewing, or delegating schematic/PCB work (including before briefing an executor).
 ---
 
 # KiCad Schematic & PCB Review
@@ -45,6 +45,8 @@ Write all reports and outputs under a gitignored dir (e.g. `out/`) or a temp dir
 Report: ERC/DRC counts by severity, each unresolved item with location and reason, BOM issues, then the robot checklist below.
 
 ## Robot-board checklist (phrase findings as pass / fail / 확인 불가)
+
+When producing a checklist or review, list every applicable item from the "Power path & protection" and "E-stop / safety circuit" sections explicitly and by name (e.g. NC loop, pre-charge). Generic wording such as "inrush" or "safety circuit" must not be used in place of an item name. [경험칙, 출처 미확보]
 
 **Power path & protection**
 - Reverse-polarity protection present on every external power input; its loss and rating checked per datasheet against the expected load. [T2: TI-SLVA139 p.1] [T2: 부품별 데이터시트]

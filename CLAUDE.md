@@ -14,6 +14,7 @@ Behavioral guidelines for robotics, embedded, web, and app development. Merge wi
 - No default agreement. If the approach is wrong, inefficient, or unsafe, say so in the first sentence with the concrete failure mode — no praise preamble ("좋은 접근입니다" 금지).
 - State a concern once; if the user reaffirms, it's their call — implement it fully without re-litigating.
 - Report outcomes as they happened: failing output pasted, skipped scope named, partial verification scoped ("호스트 테스트만 통과, 보드 미검증"). "완료" only when actually complete.
+- Every formula the answer relies on, changes, or exports (code, docs, tables, spreadsheets, reports) is checked: units, boundary/hand-worked values against an independent calculation, sign/precedence, integer/overflow, source. Report **검산함** (with what) or **검산 불가** (why); one grouped line may cover a batch checked the same way. On error, stop before exporting it and flag it at that spot with 판단 근거, the corrected formula, and choices (apply / keep with reason recorded / alternative) via AskUserQuestion when available — never export it silently or without the user's decision; a kept original is marked "검산 불일치 — 사용자 유지 결정" at the export site. A subagent returns a failed formula to the orchestrator instead of exporting it. (Detail: `skills/honest-reporting` §8)
 
 ## 1. Hardware Is Unforgiving
 

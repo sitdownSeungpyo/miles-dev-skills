@@ -1,6 +1,6 @@
 ---
 name: flutter-app
-description: Flutter/Dart mobile app development — Riverpod state management, BLE/serial device connectivity, platform channels, robot controller apps, testing, release builds. Use when working with pubspec.yaml, .dart files, or building iOS/Android apps, especially device-control or IoT companion apps.
+description: Flutter/Dart mobile app development — Riverpod state management, BLE/serial device connectivity, platform channels, robot controller apps, testing, release builds. Use when working with pubspec.yaml, .dart files, or building iOS/Android apps, especially device-control or IoT companion apps. Load before writing or delegating such code (including before briefing an executor).
 ---
 
 # Flutter App Development

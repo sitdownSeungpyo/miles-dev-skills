@@ -1,6 +1,6 @@
 ---
 name: web-frontend
-description: Modern web frontend engineering — React 19 / Next.js App Router, TypeScript, state management, robot dashboards with WebSocket/live data, accessibility, performance. Use when building or editing React/Next.js/TypeScript UI code, dashboards, or web-based robot control panels.
+description: Modern web frontend engineering — React 19 / Next.js App Router, TypeScript, state management, robot dashboards with WebSocket/live data, accessibility, performance. Use when building or editing React/Next.js/TypeScript UI code, dashboards, or web-based robot control panels. Load before writing or delegating such code (including before briefing an executor), especially web teleop and STOP/deadman controls.
 ---
 
 # Web Frontend Engineering

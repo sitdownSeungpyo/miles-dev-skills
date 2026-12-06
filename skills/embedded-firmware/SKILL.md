@@ -1,6 +1,6 @@
 ---
 name: embedded-firmware
-description: Embedded firmware engineering for STM32, ESP32, nRF, and ARM Cortex-M — bare-metal, FreeRTOS, Zephyr, HAL drivers, interrupts, DMA, low power. Use when writing or debugging MCU firmware, ISRs, linker scripts, HAL code, RTOS tasks, or device drivers.
+description: Embedded firmware engineering for STM32, ESP32, nRF, and ARM Cortex-M — bare-metal, FreeRTOS, Zephyr, HAL drivers, interrupts, DMA, low power. Use when writing or debugging MCU firmware, ISRs, linker scripts, HAL code, RTOS tasks, or device drivers. Load before writing or delegating such code (including before briefing an executor). Also load for ADC/current/voltage/temperature conversions and protection thresholds (over-current, over-temperature, under-voltage), even for a small direct edit.
 ---
 
 # Embedded Firmware Engineering
