@@ -404,6 +404,8 @@ miles-dev-skills/
 │   ├── plugin.json          # 플러그인 매니페스트
 │   └── marketplace.json     # 로컬 마켓플레이스 정의
 ├── agents/                  # hw-safety-reviewer (나머지 에이전트는 OMC가 제공)
+├── scripts/
+│   └── check-versions.sh    # 템플릿 마커·plugin.json·marketplace.json 버전 일치 검사
 ├── skills/
 │   └── <skill-name>/SKILL.md
 ├── SETUP.md                 # 새 PC 셋업 진입점 (Claude가 읽고 실행)

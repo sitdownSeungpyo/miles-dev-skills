@@ -33,4 +33,4 @@ claude
 
 ## 업데이트 후
 
-플러그인 업데이트는 `~/.claude/CLAUDE.md`에 이미 들어간 miles 오버레이 블록을 갱신하지 않습니다. 플러그인을 업데이트한 뒤 `orchestration-setup`의 **overlay 단계**(miles overlay block)를 다시 실행하세요. 블록이 템플릿과 같으면 "up to date"로 건너뛰고, 다르면 블록 전체를 교체한 뒤 이전→새 버전을 보고합니다.
+플러그인 업데이트는 `~/.claude/CLAUDE.md`에 이미 들어간 miles 오버레이 블록을 갱신하지 않습니다. 플러그인을 업데이트한 뒤 `skills/orchestration-setup/SKILL.md`의 **5단계 "miles overlay block in `~/.claude/CLAUDE.md`"**(위 요약의 6번)를 다시 실행하세요. 블록이 템플릿과 같으면 "up to date"로 건너뛰고, 설치된 버전이 더 오래됐으면(버전은 X.Y.Z 숫자 단위로 비교) diff를 먼저 보여주고, `~/.claude/CLAUDE.md.bak-YYYYMMDD-HHMMSS` 백업을 새로 만든 직후 블록 전체를 교체하고 이전→새 버전을 보고합니다. 설치된 버전이 더 새롭거나, 같은 버전인데 내용이 다르거나, 버전이 `X.Y.Z` 형식이 아니면(예: `v2.4`, `v2.4.2-local`) 교체하지 않고 diff를 보여준 뒤 묻습니다. 마커가 중복이거나 한쪽만 있거나 역순이면 아무것도 바꾸지 않고 멈춥니다. 블록이 없는데 `<!-- OMC:END -->`도 없으면 추가하지 않고 멈춥니다. CRLF 파일도 줄 끝 `\r`을 떼고 마커를 판별합니다.

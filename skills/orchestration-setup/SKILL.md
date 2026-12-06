@@ -14,7 +14,7 @@ Run in order. **Every step checks first and skips if already done** — re-runni
 | OMC repo | `https://github.com/Yeachan-Heo/oh-my-claudecode` (MIT) |
 | OMC plugin | `oh-my-claudecode@omc` (marketplace name `omc`) |
 
-Before any change to `~/.claude/CLAUDE.md` or `~/.claude/settings.json`, back them up to `<file>.bak-<YYYYMMDD>` (skip if that backup already exists today).
+Before any change to `~/.claude/CLAUDE.md` or `~/.claude/settings.json`, back them up to `<file>.bak-<YYYYMMDD>` (skip if that backup already exists today). Step 5's block replace additionally writes its own timestamped backup (see there); that does not change this rule.
 
 ## 0. Preflight
 
@@ -122,13 +122,23 @@ Caveats — tell the user before installing:
 
 Source: `$REPO/skills/orchestration-setup/templates/global-CLAUDE.md`. Its start marker carries the plugin version (`<!-- miles-orchestration:start vX.Y.Z -->`). Plugin updates never touch the installed block, so re-run this step after every plugin update.
 
-Find the installed block: from the line starting with `<!-- miles-orchestration:start` (match the prefix, so old unversioned `<!-- miles-orchestration:start -->` markers count) through `<!-- miles-orchestration:end -->`.
-- Compare with line endings normalized (CRLF→LF on both sides; the template is LF via `.gitattributes`, but older Windows checkouts may still be CRLF). When writing the block, use the target file's line endings so it never ends up mixed.
-- Block matches the template → skip, report "up to date (vX.Y.Z)".
-- Block exists but differs (old or missing version stamp, or changed text) → replace the whole block, markers included, with the template. Keep everything outside the markers byte-for-byte. Report old→new version (`unversioned` if the old marker had none).
-- No block → append the template after the `<!-- OMC:END -->` block. Never touch content inside OMC markers.
+**Validate markers first.** Strip a trailing `\r` from each line before matching markers (CRLF files). Start marker = a line beginning with `<!-- miles-orchestration:start` (prefix match, so old unversioned `<!-- miles-orchestration:start -->` counts). End marker = a line that is exactly `<!-- miles-orchestration:end -->`. Count both in `~/.claude/CLAUDE.md`:
+- 0 start and 0 end → no block: append the template after the `<!-- OMC:END -->` block. Never touch content inside OMC markers. If `<!-- OMC:END -->` is absent → **stop**, report it, append nothing (run step 3 first).
+- Exactly 1 start and 1 end, start line before end line → continue below.
+- Anything else (duplicates, only one of the two, end before start) → **stop**: report the marker line numbers, change nothing (no replace, no append), and ask the user to fix the file.
 
-Maintainers: bump the template's start-marker version together with `.claude-plugin/plugin.json` and both versions in `.claude-plugin/marketplace.json` on every plugin version bump.
+**Comparison span.** Installed block = the start-marker line through the end-marker line, both inclusive. Template block = the whole template file. Normalize both sides identically before comparing, using the same `\r` stripping as marker validation: CRLF→LF, and drop one trailing LF after the end-marker line (the template is LF via `.gitattributes`, but older Windows checkouts may still be CRLF). Versions: `vX.Y.Z` from each start marker, compared numerically per component (major, then minor, then patch — `2.10.0` > `2.9.0`), never as strings. A marker without a version = older than any versioned template. A marker whose version is not plain `vX.Y.Z` (e.g. `v2.4`, `v2.4.2-local`) = unparseable → handle like local edits.
+
+| Installed vs template | Action |
+|---|---|
+| Normalized blocks identical | Skip, report "up to date (vX.Y.Z)". |
+| Installed version older (or unversioned) | Show the diff first, then write a fresh timestamped backup `~/.claude/CLAUDE.md.bak-YYYYMMDD-HHMMSS` immediately before writing (even if today's `.bak-YYYYMMDD` exists), then replace the whole block, markers included, with the template; report old→new version (`unversioned` if none). |
+| Installed version newer | Don't replace. Show the diff, tell the user the template is older than the installed block, ask what to do. |
+| Same version, different content (local edits), or unparseable installed version | Don't replace. Show the diff, ask the user whether to overwrite. |
+
+When writing, keep everything outside the markers byte-for-byte and use the target file's line endings so it never ends up mixed.
+
+Maintainers: bump the template's start-marker version together with `.claude-plugin/plugin.json` and both versions in `.claude-plugin/marketplace.json` on every plugin version bump, then run `sh scripts/check-versions.sh` (non-zero exit = mismatch).
 
 ## 6. Verify and report
 
