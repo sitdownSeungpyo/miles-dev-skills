@@ -406,6 +406,8 @@ miles-dev-skills/
 ├── agents/                  # hw-safety-reviewer (나머지 에이전트는 OMC가 제공)
 ├── scripts/
 │   └── check-versions.sh    # 템플릿 마커·plugin.json·marketplace.json 버전 일치 검사
+├── references/
+│   └── hardware/            # 하드웨어 규칙 출처 감사 — SOURCES(공개 출처)·PAID-STANDARDS(유료, 미열람)·AUDIT(규칙별 근거)
 ├── skills/
 │   └── <skill-name>/SKILL.md
 ├── SETUP.md                 # 새 PC 셋업 진입점 (Claude가 읽고 실행)
