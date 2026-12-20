@@ -19,18 +19,21 @@ Recounted from the fragment Rule audit tables (one row per table row, graded by 
 
 | file | rows | T1 | T2 | 유료-only | 경험칙-only | T4 rename | N/A (process) | rows with any 유료 tag | rows with any 경험칙 part |
 |---|---|---|---|---|---|---|---|---|---|
-| `agents/hw-safety-reviewer.md` | 39 | 13 | 5 | 5 | 15 | 0 | 1 | 5 | 22 |
+| `agents/hw-safety-reviewer.md` | 40 | 13 | 5 | 5 | 16 | 0 | 1 | 5 | 23 |
 | `skills/robot-hmi-design/SKILL.md` | 44 | 14 | 0 | 5 | 24 | 0 | 1 | 8 | 29 |
-| `skills/embedded-firmware/SKILL.md` | 44 | 3 | 22 | 5 | 12 | 2 | 0 | 6 | 29 |
+| `skills/embedded-firmware/SKILL.md` | 58 | 3 | 26 | 5 | 22 | 2 | 0 | 6 | 43 |
 | `skills/platformio-arduino/SKILL.md` | 12 | 0 | 6 | 0 | 6 | 0 | 0 | 0 | 7 |
-| `skills/robot-deploy/SKILL.md` | 9 | 0 | 1 | 0 | 8 | 0 | 0 | 0 | 8 |
+| `skills/robot-deploy/SKILL.md` | 10 | 0 | 1 | 0 | 9 | 0 | 0 | 0 | 9 |
+| `skills/ros2-dev/SKILL.md` (8차 section only) | 11 | 0 | 5 | 0 | 6 | 0 | 0 | 0 | 10 |
 | `skills/hw-debug/SKILL.md` | 28 | 5 | 11 | 0 | 11 | 1 | 0 | 3 | 16 |
 | `skills/kicad-pcb/SKILL.md` | 32 | 5 | 16 | 2 | 9 | 0 | 0 | 6 | 15 |
-| **total** | **208** | **40** | **61** | **17** | **85** | **3** | **2** | 28 | 126 |
+| **total** | **235** | **40** | **70** | **17** | **103** | **3** | **2** | 28 | 152 |
 
 Count agreement with fragments:
 - Fragment B states "63 rules tagged - T1 3 · T2 29 · 경험칙-only 31 · T3 0 · rules carrying a 유료 표준 tag 6". Recount of B's three files: 65 table rows = 63 rules + 2 T4 rename rows; T1 3, T2 22+6+1 = 29, 경험칙-only 12+6+8 = 26 plus 5 rows that also carry a paid tag = 31, paid-tag rows 6. **No disagreement.**
-- Fragments A and C state no counts; the table above is the only count for them. Unit A rows: HW 39 (including 1 process row, HW:33, and the 7차 row HW:35), HMI 44 (including the checklist row, HMI:104). The "N/A" column holds those untagged process rows.
+- Fragments A and C state no counts; the table above is the only count for them. Unit A rows: HW 40 (including 1 process row, HW:33, the 7차 row HW:35, and the 8차 row HW:36 listed in Unit D), HMI 44 (including the checklist row, HMI:104). The "N/A" column holds those untagged process rows.
+- 8차 수정 rows (Unit D table: embedded-firmware +12, ros2-dev +9, robot-deploy +1, HW +1) are counted in their file rows above. `skills/ros2-dev/SKILL.md` was outside the 2026-12-06 audit; only its 8차 section is tagged and counted.
+- 9차 수정 (Unit D): embedded-firmware +2 rows (ef:101, ef:103), ef:96 경험칙-only → T2 (+경험칙), ef:99 T2 (+경험칙) → 경험칙-only (decorative tag removed) — T2 net 0, 경험칙-only +2; ros2-dev +2 rows (ros2:74, ros2:76), ros2:72 T2 → T2 (+경험칙). HW:36 reworded, grade unchanged.
 - Rows with sub-rows such as HW:29a-g and HW:31a-j count one row per sub-row as the fragment tables list them.
 
 
@@ -273,6 +276,40 @@ Not tagged (policy/tooling, not hardware rules): hw-debug L23 (Windows port tool
 | kicad-pcb:87 | safety signals not shared / mis-mate | 경험칙 | — | |
 | kicad-pcb:49 | checklist names every "Power path & protection" / "E-stop / safety circuit" item; generic wording never replaces an item name | 경험칙 | — | added 4차, wording 7차 |
 
+### Unit D - RT / memory preflight (8차 수정, 2026-12-20)
+
+Rules added in 8차 수정, revised in 9차 수정. Line numbers are post-9차-edit. Sources marked † were opened in this pass (raw text via curl: FreeRTOS headers, man7.org HTML stripped locally, docs.ros.org HTML stripped locally, rt-tests man source); quotes are char-checked against those local copies.
+
+| file:line | rule (short) | grade | source ID + section | evidence quote / note |
+|---|---|---|---|---|
+| embedded-firmware:88 | scope: RTOS / RT core / multi-core changes run the 4-step preflight; baseline not skippable | 경험칙 | — | process rule |
+| embedded-firmware:90 | baseline numbers with command, build config, load scenario recorded | 경험칙 | — | |
+| embedded-firmware:91 | flash/RAM per region via size tool + `.map` | 경험칙 | — | |
+| embedded-firmware:92 | heap free + min-ever-free after worst-case run; per platform: FreeRTOS heap_4/5 `vPortGetHeapStats`, heap_3 wraps malloc; ESP-IDF `esp_get_minimum_free_heap_size`, `heap_caps_get_info` | T2 (+경험칙) | FreeRTOS-Kernel-portable.h† §xPortGetMinimumEverFreeHeapSize, §HeapStats_t; 9차: FreeRTOS-Kernel-MemMang† heap_3.c/heap_4.c/heap_5.c; Espressif-ESP-IDF-MiscSystem† §esp_get_minimum_free_heap_size; Espressif-ESP-IDF-HeapAlloc† §heap_caps_get_info | 9차: heap_3.c "relies on the compilers own malloc() and free() implementations"; `void vPortGetHeapStats( HeapStats_t * pxHeapStats )` in heap_4.c and heap_5.c only; ESP-IDF: "esp_get_minimum_free_heap_size() returns the minimum size of free heap memory that has ever been available". 8차: `size_t xPortGetMinimumEverFreeHeapSize( void )`; HeapStats_t `xMinimumEverFreeBytesRemaining`: "The minimum amount of total free memory (sum of all free blocks) there has been in the heap since the system booted." Worst-case-run requirement → 경험칙. |
+| embedded-firmware:93 | per-task stack HWM after worst-case load in a stated unit: vanilla FreeRTOS words, ESP-IDF bytes, Zephyr thread analyzer / `k_thread_stack_space_get`; stack headroom % = HWM / depth × 100, same unit | T2 (+경험칙) | FreeRTOS-Kernel-task.h† §uxTaskGetStackHighWaterMark, §xTaskCreate; 9차: Espressif-ESP-IDF-FreeRTOS-IDF† §Task Creation, §uxTaskGetStackHighWaterMark; Zephyr-ThreadAnalyzer†; Zephyr-Threads† §Querying stack usage | 9차: ESP-IDF "in IDF FreeRTOS, the task stack sizes are specified in bytes"; HWM "in bytes (as opposed to words in the standard FreeRTOS documentation)"; Zephyr "k_thread_stack_space_get() reports the number of unused bytes". Stack headroom formula 검산함 (python3): 1024 B / 4096 B → 25.0 %; 128 words / 512 words → 25.0 %; mixed 128 words / 2048 B → 6.25 % (the error the same-unit rule prevents). 8차: "the minimum free stack space there has been (in words, so on a 32 bit machine a value of 1 means 4 bytes) since the task started"; xTaskCreate: "uxStackDepth The size of the task stack specified as the number of" [variables]. Port units, MSP painting → 경험칙. |
+| embedded-firmware:94 | DMA/static buffers: size + region (DMA-capable, cache) | 경험칙 | — | |
+| embedded-firmware:95 | task table incl. ESP32 core pinning + radio core from sdkconfig | T2 (+경험칙) | Espressif-ESP-IDF-Speed §Built-in Task Priorities | reused existing citation (not reopened in 8차) |
+| embedded-firmware:96 | IRQ priority map vs `configMAX_SYSCALL_INTERRUPT_PRIORITY`; FromISR ISRs numerically ≥ that value, never default 0; compare in one encoding (shifted vs HAL unshifted / `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY`); tick rate | T2 (+경험칙) | 9차: FreeRTOS-Kernel-ARM_CM4F-port.c† §vPortValidateInterruptPriority | "ISR safe FreeRTOS API functions must *only* be called from interrupts that have been assigned a priority at or below configMAX_SYSCALL_INTERRUPT_PRIORITY"; "Interrupts that  use the FreeRTOS API must not be left at their default priority of  zero" (double spaces as in source). CM4F port only. Encoding/HAL/CubeMX macro, tick rate → 경험칙 (ST HAL not opened). |
+| embedded-firmware:97 | heterogeneous multi-core: peripheral/IRQ ownership, shared-memory MPU/cache attributes | 경험칙 | — | |
+| embedded-firmware:98 | headroom policy: project margins; none → raw numbers + "margin 미정의" + ask; no universal %; headroom % formula | 경험칙 | — | Formula (capacity − used) / capacity × 100 검산함: 65536/49152 → 25.0 %; used = capacity → 0 %; used = 0 → 100 % (python3). HWM words→bytes: 100 words × 4 = 400 B (task.h example). |
+| embedded-firmware:99 | after: same method, fill report table, regression flags, board timing (GPIO + LA) when RT path changes | 경험칙 | — | 9차: decorative task.h tag removed (the HWM source is cited at ef:93). |
+| embedded-firmware:101 | who measures: executor returns host rows + exact on-target commands; on-target measurement main-session-only with user approval | 경험칙 | — | 9차; mirrors CLAUDE.md hardware overlay |
+| embedded-firmware:103 | mandatory report block (lines 103–112): table always present, "out of scope" never removes it; host rows filled (stack words→bytes, static heap budget vs `configTOTAL_HEAP_SIZE`, priority/core/IRQ map, period, size); board rows 측정 불가 + command; status values; hw-safety-reviewer before done | 경험칙 | — | 9차; from behaviour test R1. words→bytes × 4 on 32-bit vanilla FreeRTOS per task.h (ef:93). |
+| embedded-firmware:100 | no board/tool → 측정 불가 + reason + commands; 호스트 검증만, 보드 미검증; labels 확인함/추정/모름 | 경험칙 | — | aligned with honest-reporting |
+| ros2-dev:63 | scope: same 4 steps for Linux RT / ros2_control / DDS | 경험칙 | — | process rule |
+| ros2-dev:66 | kernel: `uname -r/-v`, `CONFIG_PREEMPT_RT` | T2 (+경험칙) | Linux-man-sched.7† §Real-time features in the mainline Linux kernel; ROS2-Jazzy-RealTime† §Latency | sched(7): "The real-time capabilities can be enabled with the option CONFIG_PREEMPT_RT"; ROS: "If you’re running a vanilla Linux system and you don’t have the RT_PREEMPT kernel installed, you probably won’t be able to meet the real-time goal". `/boot/config-*` path → 경험칙; 9차 `/proc/config.gz`, `/sys/kernel/realtime` → 추정 (not opened). |
+| ros2-dev:67 | CPU isolation, IRQ affinity, governor | 경험칙 | — | no kernel-parameters doc opened |
+| ros2-dev:68 | `chrt`/`taskset` per RT thread; rtprio limit (not 99); RT throttling | T2 | ROS2-Jazzy-RealTime† §Setting permissions for the scheduler; Linux-man-sched.7† §Privileges and resource limits, §Limiting the CPU usage of real-time and deadline processes | ROS: "do NOT set the limit to 99"; sched(7): "the RLIMIT_RTPRIO resource limit defines a ceiling on an unprivileged thread's static priority for the SCHED_RR and SCHED_FIFO policies"; `/proc/sys/kernel/sched_rt_runtime_us` listed. |
+| ros2-dev:69 | mlockall after init + stack prefault, no fork after lock, memlock limit, RSS/VmLck, page faults 0 after init, no RT-loop allocation | T2 (+경험칙) | Linux-man-mlock.2† §NOTES; ROS2-Jazzy-RealTime† §Background, §Run the tests, §Adjust permissions for memory locking | mlock(2): "Real-time processes that are using mlockall() to prevent delays on page faults should reserve enough locked stack pages before entering the time-critical section"; "it is crucial not to invoke fork(2) after an mlockall() or mlock() operation". ROS: "we must avoid nondeterministic operations in the execution path, things like: pagefault events, dynamic memory allocation/deallocation". `ps`/`/proc` commands → 경험칙; 9차 per-thread `/proc/<pid>/task/<tid>/stat` minflt/majflt, glibc `mallopt(M_TRIM_THRESHOLD, -1)` / `M_MMAP_MAX = 0`, no `system()`/`popen()` → 경험칙 (proc(5), mallopt(3) not opened). |
+| ros2-dev:70 | RMW, QoS (reliability, history/depth, deadline), SHM transport, executor, preallocated msgs, ros2_control rate/thread | T2 (+경험칙) | ROS2-Jazzy-QoS† §QoS policies | History/Depth/Reliability/Deadline listed ("Deadline — Duration: the expected maximum amount of time between subsequent messages being published to a topic"). Transport/executor/ros2_control → 경험칙. 9차: reliability/durability/deadline from `ros2 topic info -v`, history kind + depth from code / QoS override YAML → 경험칙 / 추정 (CLI output not checked). |
+| ros2-dev:71 | headroom policy as embedded-firmware step 2 | 경험칙 | — | |
+| ros2-dev:72 | after: same method, table, flags; loop histogram / cyclictest (`-q`, `--affinity=`, safe state, main session, prio vs controller); report max not only mean | T2 (+경험칙) | rt-tests-cyclictest.8† §OPTIONS; ROS2-Jazzy-RealTime† §Latency | cyclictest.8: `-m, --mlockall` "Lock current and future memory allocations to prevent being paged out"; `-p, --prio`, `-a, --affinity`, `-i, --interval`, `-h, --histogram`, `-D, --duration`. ROS: "our average latency was really good in this run, but the maximum latency was unacceptable". 9차: `-q, --quiet` and `-a, --affinity[=PROC-SET]` (optional argument → `--affinity=<cpu>`) from cyclictest.8†; safe-state / main-session / prio-relative-to-controller → 경험칙. |
+| ros2-dev:74 | who measures: executor returns host rows + on-target commands; on-target main-session-only with user approval | 경험칙 | — | 9차 |
+| ros2-dev:76 | mandatory report block (lines 76–85): table always present, "out of scope" never removes it; host rows (period/`update_rate`, QoS, priority/affinity/executor as written, RMW); board rows 측정 불가 + command; hw-safety-reviewer before done | 경험칙 | — | 9차; from behaviour test R2 |
+| ros2-dev:73 | no target → 측정 불가 + commands; labels | 경험칙 | — | |
+| robot-deploy:47 | release: RT kernel/limits/affinity/memlock match measured baseline; mismatch or no baseline blocks rollout | 경험칙 | — | |
+| HW:36 | item 17: host-producible numbers (size/.map, priority/IRQ/affinity map, QoS/RMW/config diff, on-target baseline if any) before the verdict; board-only after-numbers go to return item 4; ≥ FIX BEFORE ON-TARGET TEST for unexplained priority/affinity/QoS change, headroom below margin, new RT-path allocation, missing host table | 경험칙 | — | 9차 reworded (review S1) |
+
 ## 의미 변경 (meaning changes, all)
 
 ### Unit A - safety rules
@@ -455,3 +492,28 @@ Changes:
 - `web-frontend`, `api-backend` descriptions: load before writing or delegating (including before briefing an executor), web teleop/STOP and command WebSocket backends. All SKILL.md frontmatters checked with ruby `YAML.safe_load`.
 - `skills/kicad-pcb/SKILL.md`: naming rule uses the exact headings and bans only generic wording used in place of item names. Unit C rule-table kicad-pcb line numbers re-verified by grep against the current file; rows added for kicad-pcb:49 and HW:35 (item 16); summary counts updated (+1 경험칙-only row each).
 - Version 2.5.1 (unreleased working version) → 2.5.2 (`plugin.json`, `marketplace.json` ×2, template marker).
+
+## 8차 수정 (RT / memory preflight and post-change check, v2.5.3)
+
+Date: 2026-12-20. Why: user requirement — real-time or memory-management work (RTOS, RT cores, multi-core MCUs, Linux PREEMPT_RT / isolated cores, DDS / ROS 2 RT paths) checks memory headroom and RT settings before the change, re-checks the same items after it, and reports a before/after comparison; no baseline → 측정 불가 with commands, never "fine" without numbers.
+
+- `skills/embedded-firmware/SKILL.md`: new section "RT / memory preflight and post-change check" (lines 86–100): baseline (flash/RAM per region, heap free + min-ever-free, per-task stack HWM with unit, DMA/static buffers, task table and core pinning, IRQ priority map vs `configMAX_SYSCALL_INTERRUPT_PRIORITY`, tick rate, multi-core ownership), headroom policy (project margins; none → "margin 미정의", no invented %), after-table and regression flags, board timing, 측정 불가 path. Description: RTOS / RT core / memory headroom / stack/heap triggers.
+- `skills/ros2-dev/SKILL.md`: matching section (lines 59–73) for PREEMPT_RT, CPU isolation, SCHED_FIFO/rtprio, mlockall/page faults, DDS QoS/RMW/transport/executor, ros2_control; cyclictest after. Description: PREEMPT_RT / ros2_control / DDS QoS / memory headroom triggers. Tag legend line pointing to SOURCES.md added (file was outside the 2026-12-06 audit).
+- `skills/robot-deploy/SKILL.md`: release checklist item 5 (RT target config matches measured baseline).
+- `agents/hw-safety-reviewer.md`: checklist item 17 (verdict at least FIX BEFORE ON-TARGET TEST when numbers are missing).
+- `skills/agent-orchestration/SKILL.md` §4: briefs for RT/memory work require the before/after table in Done when / Return.
+- Sources opened in this pass: FreeRTOS-Kernel-portable.h (new), FreeRTOS-Kernel-task.h (re-read: §uxTaskGetStackHighWaterMark, §xTaskCreate), Linux-man-mlock.2, Linux-man-sched.7, ROS2-Jazzy-RealTime, ROS2-Jazzy-QoS, rt-tests-cyclictest.8 (all new in SOURCES.md). Not opened → 경험칙: FreeRTOS `configMAX_SYSCALL_INTERRUPT_PRIORITY` docs, kernel-parameters (isolcpus/nohz_full), cpufreq governor docs, RMW vendor shared-memory docs, ros2_control docs. Fetch failure: `wiki.linuxfoundation.org` cyclictest page returned HTTP 403 (man page source used instead); `docs.ros.org/en/rolling/.../Real-Time-Programming.html` 404 (Jazzy page used).
+- Unit D rule table added; summary counts updated (+12 embedded-firmware, +9 ros2-dev, +1 robot-deploy, +1 HW).
+- Version 2.5.2 → 2.5.3 (`plugin.json`, `marketplace.json` ×2, template marker only; overlay text unchanged). README version line, skill scope lines, reviewer item count, changelog.
+
+## 9차 수정 (review fixes + behaviour tests R1/R2, v2.5.3 unreleased)
+
+Date: 2026-12-20. Why: review of the 8차 RT / memory section (S1–S6, N1–N7) and two headless Sonnet behaviour tests on plugin 2.5.3. R1 (FreeRTOS: 500 Hz IMU task, stack 2048, priority 6 above the FOC task at 5): skill loaded, warnings good, but no before/after table, no 측정 불가 block, main session edited directly and did not run hw-safety-reviewer. R2 (ROS 2 loop 10 ms → 1 kHz, QoS best-effort depth 1): the executor brief excluded scheduling/mlockall/executor changes as "out of scope" and did not ask for the table; the final answer had none (the reviewer caught it).
+
+- `agents/hw-safety-reviewer.md` item 17 (S1): host-producible numbers required before the verdict; board-only after-numbers go to return item 4 "What must be verified on the board"; verdict drivers listed.
+- `skills/embedded-firmware/SKILL.md` (lines 88–112): per-platform heap APIs (S5), ESP-IDF stack bytes with T2 tag and stack headroom % = HWM / depth × 100 (S4), NVIC encoding and default-0 rule (N1, T2 from the CM4F port), decorative task.h tag removed from step 3 (N2), step 5 "Who measures" (S2), mandatory report block (R1).
+- `skills/ros2-dev/SKILL.md` (lines 63–85): `/proc/config.gz`, `/sys/kernel/realtime` (N5, 추정); per-thread faults, glibc mallopt, `system()`/`popen()` (N6, 경험칙); QoS source split (S6, N3); cyclictest safe-state / main-session / prio relative to the controller, `--affinity=<cpu>`, `-q` (S3, N7); step 5 (S2); mandatory report block (R2).
+- `skills/agent-orchestration/SKILL.md` §4: brief must ask for the table; executor host rows + on-target commands; on-target main-session-only; "out of scope" never removes the table (S2, R2).
+- Sources opened in this pass (curl, HTML stripped locally): Espressif-ESP-IDF-FreeRTOS-IDF, Espressif-ESP-IDF-MiscSystem, Espressif-ESP-IDF-HeapAlloc (ESP-IDF v6.1.1 stable), FreeRTOS-Kernel-MemMang (heap_3/4/5.c), FreeRTOS-Kernel-ARM_CM4F-port.c, Zephyr-ThreadAnalyzer, Zephyr-Threads (all new in SOURCES.md); rt-tests-cyclictest.8 re-read (-q, --affinity). Linux-man-sched.7 version line set from the saved copy's footer: "Linux man-pages 6.20 2026-02-08" (N4). Not opened → 경험칙 / 추정: ST HAL `HAL_NVIC_SetPriority`, STM32Cube `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY`, proc(5), mallopt(3), `/proc/config.gz` / `/sys/kernel/realtime` kernel docs, `ros2 topic info -v` output format.
+- Formula: stack headroom % = HWM / stack depth × 100 검산함 (python3: 1024/4096 → 25.0; 128/512 → 25.0; mixed-unit 128/2048 → 6.25, shown as the error case). Equivalent to step 2's (capacity − used) / capacity with used = depth − HWM.
+- Counts: Unit D rows and summary table updated (embedded-firmware 58, ros2-dev 11, total 235). Version stays 2.5.3 (unreleased).

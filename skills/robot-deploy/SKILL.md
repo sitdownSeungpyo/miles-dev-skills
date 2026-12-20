@@ -44,3 +44,4 @@ Deployment discipline for software that runs on physical machines: a bad deploy 
 2. Rollback path tested (not just present). [경험칙, 출처 미확보]
 3. Config/calibration files migrate or are preserved. [경험칙, 출처 미확보]
 4. E-stop and safety behavior verified on canary before fleet rollout. [경험칙, 출처 미확보]
+5. RT targets: before rollout, each target's RT kernel, `rtprio`/`memlock` limits, CPU isolation/IRQ affinity, RT thread priorities/affinity and memory-locking config match the baseline measured per ros2-dev / embedded-firmware "RT / memory preflight and post-change check"; a mismatch or a missing baseline blocks rollout. [경험칙, 출처 미확보]

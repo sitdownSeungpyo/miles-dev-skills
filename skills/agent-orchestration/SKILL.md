@@ -100,6 +100,8 @@ Done when: <tests/behavior that must hold>
 Return: <changed files + summary + verbatim command output + open questions>
 ```
 
+RT/memory work (RTOS tasks/priorities, core pinning/affinity, stack/heap sizes, allocation, loop rate, PREEMPT_RT, DDS QoS): Done when and Return must ask for the `item | before | after | Δ | margin | status` table from `embedded-firmware` / `ros2-dev` "RT / memory preflight and post-change check" — the executor fills the host-measurable rows (size/.map, static priorities/affinity/QoS/stack sizes from code/config) and returns the exact on-target commands for the board-only rows (marked 측정 불가). On-target measurements are main-session-only with user approval (CLAUDE.md overlay); the main session runs them or asks the user, then puts the table in the final answer. Marking scheduling/memory changes "out of scope" in the brief never removes the table.
+
 Give reviewers code paths, not your hypothesis. Ask for verbatim output, not "tests passed".
 
 ## 5. Verify and report

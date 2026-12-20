@@ -4,7 +4,7 @@
 전세계 개발자들이 많이 쓰는 스킬·플러그인 상위 100개 리서치([REFERENCES.md](REFERENCES.md))를 바탕으로 검증된 패턴만 추려 14개 스킬과 1개 서브에이전트로 작성했습니다.
 멀티 에이전트 오케스트레이션은 [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode)(OMC, MIT) 위에서 동작하며, miles-dev-skills는 OMC가 모르는 **하드웨어 안전 규칙**과 도메인 스킬을 그 위에 얹습니다.
 
-현재 버전: **2.5.2** (출처: `.claude-plugin/plugin.json`)
+현재 버전: **2.5.3** (출처: `.claude-plugin/plugin.json`)
 
 ## 목차
 
@@ -146,14 +146,14 @@ Claude Code에서:
 
 → `ROS_DISTRO`나 `package.xml`로 배포판을 먼저 확인하고, `ros2 pkg create`로 패키지를 만듭니다. 센서 스트림은 `SensorDataQoS`, launch 값은 `DeclareLaunchArgument`로 둡니다.
 
-**다루는 범위:** 워크플로, 노드 설계 규칙, QoS, 디버깅 체크리스트, launch 파일, micro-ROS(ESP32/STM32/RP2040), 테스트.
+**다루는 범위:** 워크플로, 노드 설계 규칙, QoS, 디버깅 체크리스트, launch 파일, micro-ROS(ESP32/STM32/RP2040), RT·메모리 사전/사후 점검(PREEMPT_RT, ros2_control, DDS QoS), 테스트.
 
 ### `embedded-firmware`
 > 예: "STM32에서 UART 수신을 DMA로 받고 ISR에서 링버퍼에 넣는 코드 짜줘."
 
 → MCU·클럭·RAM 가정을 먼저 밝히고, ISR은 플래그/큐 저장만 하며 공유 변수는 `volatile`로 선언합니다. 빌드는 호스트에서만 확인하고, 타이밍은 보드에서 로직 애널라이저로 측정해야 하므로 **보드 미검증**으로 보고합니다.
 
-**다루는 범위:** 작업 순서, MUST DO / MUST NOT DO, 플랫폼별 요점(STM32 HAL, ESP32 ESP-IDF, Zephyr/nRF), 저전력, 모터 제어(FOC/BLDC: 전류 샘플링 트리거, 부팅 시 비활성, 엔코더 검증, 과전류 보호와 래치, E-stop), 배터리/BMS/SMBus(보호 기능, PEC, 충전 클램프, UVLO), 검증.
+**다루는 범위:** 작업 순서, MUST DO / MUST NOT DO, 플랫폼별 요점(STM32 HAL, ESP32 ESP-IDF, Zephyr/nRF), 저전력, 모터 제어(FOC/BLDC: 전류 샘플링 트리거, 부팅 시 비활성, 엔코더 검증, 과전류 보호와 래치, E-stop), 배터리/BMS/SMBus(보호 기능, PEC, 충전 클램프, UVLO), RT·메모리 사전/사후 점검(여유 메모리, 스택/힙, 우선순위·코어 고정 전후 비교), 검증.
 
 ### `platformio-arduino`
 > 예: "ESP32에서 센서값을 읽어 MQTT로 보내는 스케치 만들어줘. 환경 이름은 esp32dev."
@@ -209,7 +209,7 @@ Claude Code에서:
 
 → `ros:<distro>-ros-base` 기반 멀티 스테이지 빌드와 필요한 장치만 매핑한 `docker compose` 구성을 제안합니다. 배포 순서는 bench → 카나리 로봇 1대 → 전체이며, 실제 배포는 사용자 승인 후 메인 세션에서 합니다.
 
-**다루는 범위:** Docker for ROS 2(멀티 스테이지, 장치 매핑, `--privileged` 금지), systemd 서비스(`Restart`, `WatchdogSec`), GitHub Actions CI(펌웨어·ROS 패키지·HIL), OTA 필수 사항(A/B 슬롯, 서명, 자동 롤백, 단계적 배포), 교차 컴파일, 릴리스 체크리스트.
+**다루는 범위:** Docker for ROS 2(멀티 스테이지, 장치 매핑, `--privileged` 금지), systemd 서비스(`Restart`, `WatchdogSec`), GitHub Actions CI(펌웨어·ROS 패키지·HIL), OTA 필수 사항(A/B 슬롯, 서명, 자동 롤백, 단계적 배포), 교차 컴파일, 릴리스 체크리스트(RT 타깃 설정이 측정 기준선과 일치하는지 포함).
 
 ### `agent-orchestration`
 > 예: "모터 온도를 펌웨어에서 읽어 웹 대시보드에 표시해줘." (여러 영역에 걸친 작업 시 설명 기반 자동 호출)
@@ -241,7 +241,7 @@ Claude Code에서:
 
 → 읽기 전용 Opus 에이전트가 `SAFE TO PROCEED / FIX BEFORE ON-TARGET TEST / BLOCK` 중 하나의 판정과 `path:line` 근거(CONFIRMED/PLAUSIBLE)를 냅니다. 보드에서만 확인할 수 있는 항목 목록도 함께 나오며, 수정하거나 장치에 명령을 보내지는 않습니다.
 
-**다루는 범위:** 체크리스트 16항목(HAL 반환 값, ISR, 실시간 경로, 멱등 명령, 타임아웃, E-stop UI, 링크 끊김, 프로토콜 버전, OTA, 단위·한계, 모터 드라이버, BMS, 무선 E-stop, 텔레옵·UI 명령 경로, 회로 변경, 수식·상수 재계산). 16번은 수식과 상수를 독립적으로 다시 계산하는 항목입니다.
+**다루는 범위:** 체크리스트 17항목(HAL 반환 값, ISR, 실시간 경로, 멱등 명령, 타임아웃, E-stop UI, 링크 끊김, 프로토콜 버전, OTA, 단위·한계, 모터 드라이버, BMS, 무선 E-stop, 텔레옵·UI 명령 경로, 회로 변경, 수식·상수 재계산, RT·메모리 전후 수치). 16번은 수식과 상수를 독립적으로 다시 계산하는 항목입니다. 17번은 RT 경로·우선순위·affinity·스택/힙·할당·DDS QoS 변경에 전후 측정 수치를 요구합니다.
 
 - 반환 형식 4가지: 판정(1–2줄), 발견 사항(심각도 순, `[CONFIRMED|PLAUSIBLE] path:line — 결함 — 결과`), 체크리스트 범위(확인함 / 해당 없음 / 미검토), 보드에서 확인해야 할 항목
 - 도구는 Read, Grep, Glob, Bash이며 Bash는 `git diff/log/show`, grep 같은 읽기 전용 명령에만 씁니다(brief가 허용하면 기존 호스트 테스트 포함). 장치를 플래시하거나 연결하거나 명령을 보내지 않습니다.
@@ -692,6 +692,7 @@ sh scripts/check-versions.sh
 
 | 버전 | 날짜 | 요지 |
 |---|---|---|
+| 2.5.3 | 2026-12-20 | RT·메모리 사전/사후 점검 — RTOS·RT 코어·PREEMPT_RT·DDS 변경 전후 여유 메모리·RT 설정 측정 비교, 최종 답변 필수 전후 표(`item \| before \| after \| Δ \| margin \| status`), 보드 측정은 메인 세션 전용, 리뷰어 17번 항목 |
 | 2.5.2 | 2026-12-06 | 스킬 적용 강화·수식 검산 규칙 — 위임 전 도메인 스킬 로드, 수식 검산 |
 | 2.5.0 | 2026-12-06 | 하드웨어 규칙 출처 감사 — 규칙별 T1/T2/유료/경험칙 태그, `references/hardware` 추가 |
 | 2.4.2 | 2026-12-06 | overlay 마커 검증·CRLF 처리, 버전 숫자 비교·교체 전 백업, `check-versions.sh` 추가 |
